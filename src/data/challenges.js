@@ -1,0 +1,1116 @@
+export const SCRATCHPAD_DEFAULT_CODE = `// Cambridge IGCSE 0478 / 0984 Pseudocode Scratchpad
+// Try writing any pseudocode program here!
+
+DECLARE Name : STRING
+DECLARE Score : INTEGER
+
+OUTPUT "Enter your name:"
+INPUT Name
+OUTPUT "Enter your score (0-100):"
+INPUT Score
+
+IF Score >= 50
+  THEN
+    OUTPUT "Well done, ", Name, "! You passed."
+  ELSE
+    OUTPUT "Keep practising, ", Name, "!"
+ENDIF
+`;
+
+const RAW_CHALLENGES = [
+  // ==========================================
+  // TIER 1: FUNDAMENTALS (5 Challenges)
+  // ==========================================
+  {
+    id: 'ch-01',
+    tier: 'Tier 1: Fundamentals',
+    title: 'Variables & Arithmetic',
+    topic: '8.1.1 – 8.1.3 Sequence, Input & Output',
+    scenario:
+      'Write a program that asks for the length and width of a rectangle (both REAL numbers), calculates its Area and Perimeter, and outputs both values.',
+    ioFormat: {
+      input: 'Line 1: Length (REAL)\nLine 2: Width (REAL)',
+      output: 'Line 1: Area\nLine 2: Perimeter',
+    },
+    constraints: [
+      { label: 'Must declare variables using DECLARE', check: 'hasNode', target: 'Declare' },
+      { label: 'Must use INPUT and OUTPUT', check: 'hasNode', target: 'Input' },
+    ],
+    examinerTip:
+      'Always DECLARE every variable with its Cambridge data type (REAL for decimals) before using it. Remember to use <- for assignment, not =.',
+    starterCode: `// Rectangle Area & Perimeter
+DECLARE Length : REAL
+DECLARE Width : REAL
+DECLARE Area : REAL
+DECLARE Perimeter : REAL
+
+INPUT Length
+INPUT Width
+
+// Calculate Area and Perimeter below
+
+`,
+    referenceSolution: `DECLARE Length : REAL
+DECLARE Width : REAL
+DECLARE Area : REAL
+DECLARE Perimeter : REAL
+
+INPUT Length
+INPUT Width
+Area <- Length * Width
+Perimeter <- 2 * (Length + Width)
+OUTPUT Area
+OUTPUT Perimeter`,
+    testCases: [
+      { name: 'Normal integers', category: 'Normal', inputs: ['5', '3'], expectedOutput: ['15', '16'] },
+      { name: 'Decimal dimensions', category: 'Normal', inputs: ['2.5', '4.0'], expectedOutput: ['10', '13'] },
+      { name: 'Unit square (boundary)', category: 'Boundary', inputs: ['1', '1'], expectedOutput: ['1', '4'] },
+      { name: 'Zero width (boundary)', category: 'Boundary', inputs: ['10', '0'], expectedOutput: ['0', '20'] },
+    ],
+  },
+  {
+    id: 'ch-02',
+    tier: 'Tier 1: Fundamentals',
+    title: 'DIV & MOD Time Converter',
+    topic: '8.1.4(f) Integer Division & Remainder',
+    scenario:
+      'Given a total number of minutes (INTEGER), convert it into whole hours and remaining minutes using DIV and MOD. Output the hours on the first line and the remaining minutes on the second line.',
+    ioFormat: {
+      input: 'Line 1: TotalMinutes (INTEGER)',
+      output: 'Line 1: Hours (INTEGER)\nLine 2: RemainingMinutes (INTEGER)',
+    },
+    constraints: [
+      { label: 'Must use DIV operator/routine', check: 'hasOperator', target: 'DIV' },
+      { label: 'Must use MOD operator/routine', check: 'hasOperator', target: 'MOD' },
+    ],
+    examinerTip:
+      'In Cambridge 0478, you can write either DIV(TotalMinutes, 60) or TotalMinutes DIV 60, and MOD(TotalMinutes, 60) or TotalMinutes MOD 60. Never use / for whole hours!',
+    starterCode: `// Convert Minutes to Hours & Minutes
+DECLARE TotalMinutes : INTEGER
+DECLARE Hours : INTEGER
+DECLARE Mins : INTEGER
+
+INPUT TotalMinutes
+
+// Use DIV and MOD below
+
+`,
+    referenceSolution: `DECLARE TotalMinutes : INTEGER
+DECLARE Hours : INTEGER
+DECLARE Mins : INTEGER
+
+INPUT TotalMinutes
+Hours <- DIV(TotalMinutes, 60)
+Mins <- MOD(TotalMinutes, 60)
+OUTPUT Hours
+OUTPUT Mins`,
+    testCases: [
+      { name: 'Normal (135 mins)', category: 'Normal', inputs: ['135'], expectedOutput: ['2', '15'] },
+      { name: 'Exact hours (120 mins)', category: 'Boundary', inputs: ['120'], expectedOutput: ['2', '0'] },
+      { name: 'Under 1 hour (45 mins)', category: 'Boundary', inputs: ['45'], expectedOutput: ['0', '45'] },
+      { name: 'Zero minutes (extreme)', category: 'Boundary', inputs: ['0'], expectedOutput: ['0', '0'] },
+    ],
+  },
+  {
+    id: 'ch-01b',
+    tier: 'Tier 1: Fundamentals',
+    title: 'Circle Area & Circumference',
+    topic: '8.1.1 & 8.1.7 CONSTANT, Power (^) & ROUND',
+    scenario:
+      'Declare CONSTANT Pi <- 3.142. Input the Radius of a circle (REAL). Calculate the Area (Pi * Radius ^ 2) and Circumference (2 * Pi * Radius), and output both rounded to 2 decimal places using ROUND().',
+    ioFormat: {
+      input: 'Line 1: Radius (REAL)',
+      output: 'Line 1: Area (rounded to 2 d.p.)\nLine 2: Circumference (rounded to 2 d.p.)',
+    },
+    constraints: [
+      { label: 'Must declare CONSTANT Pi <- 3.142', check: 'hasNode', target: 'Constant' },
+      { label: 'Must use power operator ^', check: 'hasOperator', target: '^' },
+      { label: 'Must use ROUND()', check: 'hasBuiltin', target: 'ROUND' },
+    ],
+    examinerTip:
+      'In Cambridge pseudocode, ^ raises a number to a power (e.g., Radius ^ 2) and has higher precedence than *. Only literal values are allowed in CONSTANT declarations.',
+    starterCode: `// Circle Area & Circumference
+CONSTANT Pi <- 3.142
+DECLARE Radius : REAL
+DECLARE Area : REAL
+DECLARE Circumference : REAL
+
+INPUT Radius
+
+// Calculate and output Area and Circumference (2 d.p.)
+
+`,
+    referenceSolution: `CONSTANT Pi <- 3.142
+DECLARE Radius : REAL
+DECLARE Area : REAL
+DECLARE Circumference : REAL
+
+INPUT Radius
+Area <- Pi * Radius ^ 2
+Circumference <- 2 * Pi * Radius
+OUTPUT ROUND(Area, 2)
+OUTPUT ROUND(Circumference, 2)`,
+    testCases: [
+      { name: 'Normal (Radius = 5)', category: 'Normal', inputs: ['5'], expectedOutput: ['78.55', '31.42'] },
+      { name: 'Decimal radius (2.5)', category: 'Normal', inputs: ['2.5'], expectedOutput: ['19.64', '15.71'] },
+      { name: 'Unit circle (Radius = 1)', category: 'Boundary', inputs: ['1'], expectedOutput: ['3.14', '6.28'] },
+      { name: 'Zero radius (boundary)', category: 'Boundary', inputs: ['0'], expectedOutput: ['0', '0'] },
+    ],
+  },
+  {
+    id: 'ch-01c',
+    tier: 'Tier 1: Fundamentals',
+    title: 'Celsius to Fahrenheit',
+    topic: '8.1.4(f) Operator Precedence & REAL Arithmetic',
+    scenario:
+      'Input a temperature in Celsius (REAL). Convert it to Fahrenheit using the formula F = (C * 9 / 5) + 32, and output the result rounded to 1 decimal place using ROUND().',
+    ioFormat: {
+      input: 'Line 1: Celsius (REAL)',
+      output: 'Line 1: Fahrenheit (rounded to 1 d.p.)',
+    },
+    constraints: [
+      { label: 'Must declare variables using DECLARE', check: 'hasNode', target: 'Declare' },
+      { label: 'Must use ROUND()', check: 'hasBuiltin', target: 'ROUND' },
+    ],
+    examinerTip:
+      'Use parentheses to make complex arithmetic formulas clear and unambiguous, e.g., Fahrenheit <- (Celsius * 9 / 5) + 32.',
+    starterCode: `// Celsius to Fahrenheit Converter
+DECLARE Celsius : REAL
+DECLARE Fahrenheit : REAL
+
+INPUT Celsius
+
+// Convert and output Fahrenheit rounded to 1 d.p.
+
+`,
+    referenceSolution: `DECLARE Celsius : REAL
+DECLARE Fahrenheit : REAL
+
+INPUT Celsius
+Fahrenheit <- (Celsius * 9 / 5) + 32
+OUTPUT ROUND(Fahrenheit, 1)`,
+    testCases: [
+      { name: 'Boiling point (100 C)', category: 'Boundary', inputs: ['100'], expectedOutput: ['212'] },
+      { name: 'Freezing point (0 C)', category: 'Boundary', inputs: ['0'], expectedOutput: ['32'] },
+      { name: 'Body temperature (37 C)', category: 'Normal', inputs: ['37'], expectedOutput: ['98.6'] },
+      { name: 'Negative crossover (-40 C)', category: 'Erroneous', inputs: ['-40'], expectedOutput: ['-40'] },
+    ],
+  },
+  {
+    id: 'ch-01d',
+    tier: 'Tier 1: Fundamentals',
+    title: 'Sweet Bag Packer',
+    topic: '8.1.1 & 8.1.4(f) Constants with DIV & MOD',
+    scenario:
+      'A shop packs sweets into bags of 8 (declare CONSTANT BagSize <- 8) and sells each full bag for $1.50 (CONSTANT BagPrice <- 1.50). Input TotalSweets (INTEGER). Output: (1) number of full bags, (2) leftover sweets, and (3) total revenue from full bags rounded to 2 d.p.',
+    ioFormat: {
+      input: 'Line 1: TotalSweets (INTEGER)',
+      output: 'Line 1: FullBags (INTEGER)\nLine 2: Leftover (INTEGER)\nLine 3: Revenue (REAL, 2 d.p.)',
+    },
+    constraints: [
+      { label: 'Must use CONSTANT', check: 'hasNode', target: 'Constant' },
+      { label: 'Must use DIV', check: 'hasOperator', target: 'DIV' },
+      { label: 'Must use MOD', check: 'hasOperator', target: 'MOD' },
+    ],
+    examinerTip:
+      'Use DIV(TotalSweets, BagSize) for the whole bags and MOD(TotalSweets, BagSize) for the remainder. Multiply FullBags by BagPrice for revenue.',
+    starterCode: `// Sweet Bag Packer
+CONSTANT BagSize <- 8
+CONSTANT BagPrice <- 1.50
+DECLARE TotalSweets : INTEGER
+DECLARE FullBags : INTEGER
+DECLARE Leftover : INTEGER
+DECLARE Revenue : REAL
+
+INPUT TotalSweets
+
+// Calculate FullBags, Leftover, and Revenue below
+
+`,
+    referenceSolution: `CONSTANT BagSize <- 8
+CONSTANT BagPrice <- 1.50
+DECLARE TotalSweets : INTEGER
+DECLARE FullBags : INTEGER
+DECLARE Leftover : INTEGER
+DECLARE Revenue : REAL
+
+INPUT TotalSweets
+FullBags <- DIV(TotalSweets, BagSize)
+Leftover <- MOD(TotalSweets, BagSize)
+Revenue <- FullBags * BagPrice
+OUTPUT FullBags
+OUTPUT Leftover
+OUTPUT ROUND(Revenue, 2)`,
+    testCases: [
+      { name: 'Normal (27 sweets)', category: 'Normal', inputs: ['27'], expectedOutput: ['3', '3', '4.5'] },
+      { name: 'Exact multiple (16 sweets)', category: 'Boundary', inputs: ['16'], expectedOutput: ['2', '0', '3'] },
+      { name: 'Too few for a bag (5 sweets)', category: 'Boundary', inputs: ['5'], expectedOutput: ['0', '5', '0'] },
+      { name: 'Zero sweets (extreme)', category: 'Boundary', inputs: ['0'], expectedOutput: ['0', '0', '0'] },
+    ],
+  },
+
+  // ==========================================
+  // TIER 2: SELECTION (5 Challenges)
+  // ==========================================
+  {
+    id: 'ch-03',
+    tier: 'Tier 2: Selection',
+    title: 'Grade Boundary Classifier',
+    topic: '8.1.4(b) IF...THEN...ELSE & Range Validation',
+    scenario:
+      'Input an exam mark (INTEGER). First validate that it is between 0 and 100 inclusive; if not, output "Invalid". Otherwise output the grade: 80–100 -> "A", 60–79 -> "B", 40–59 -> "C", 0–39 -> "Fail".',
+    ioFormat: {
+      input: 'Line 1: Mark (INTEGER)',
+      output: 'Line 1: "A", "B", "C", "Fail", or "Invalid"',
+    },
+    constraints: [
+      { label: 'Must use IF...THEN...ELSE...ENDIF', check: 'hasNode', target: 'If' },
+      { label: 'Must use OR for range check', check: 'hasOperator', target: 'OR' },
+    ],
+    examinerTip:
+      'Cambridge pseudocode has NO "elif" keyword! Nest your next IF inside the ELSE branch, and make sure every IF has its own matching ENDIF.',
+    starterCode: `// Grade Boundary Classifier
+DECLARE Mark : INTEGER
+
+INPUT Mark
+
+// Validate range (0 to 100) and classify grade
+
+`,
+    referenceSolution: `DECLARE Mark : INTEGER
+
+INPUT Mark
+
+IF Mark < 0 OR Mark > 100
+  THEN
+    OUTPUT "Invalid"
+  ELSE
+    IF Mark >= 80
+      THEN
+        OUTPUT "A"
+      ELSE
+        IF Mark >= 60
+          THEN
+            OUTPUT "B"
+          ELSE
+            IF Mark >= 40
+              THEN
+                OUTPUT "C"
+              ELSE
+                OUTPUT "Fail"
+            ENDIF
+        ENDIF
+    ENDIF
+ENDIF`,
+    testCases: [
+      { name: 'Normal Grade B (72)', category: 'Normal', inputs: ['72'], expectedOutput: ['B'] },
+      { name: 'Boundary Grade A (80)', category: 'Boundary', inputs: ['80'], expectedOutput: ['A'] },
+      { name: 'Boundary Fail (39)', category: 'Boundary', inputs: ['39'], expectedOutput: ['Fail'] },
+      { name: 'Erroneous mark (105)', category: 'Erroneous', inputs: ['105'], expectedOutput: ['Invalid'] },
+    ],
+  },
+  {
+    id: 'ch-04',
+    tier: 'Tier 2: Selection',
+    title: 'Vending Machine Selector',
+    topic: '8.1.4(b) Multi-way CASE OF Selection',
+    scenario:
+      'Input a single item code (CHAR: \'A\', \'B\', \'C\', or \'D\'). Use a CASE OF statement to output the item name: \'A\' -> "Water", \'B\' -> "Juice", \'C\' -> "Apple", \'D\' -> "Crisps". For any other character, output "Invalid Code" using OTHERWISE.',
+    ioFormat: {
+      input: 'Line 1: Code (CHAR)',
+      output: 'Line 1: Item name or "Invalid Code"',
+    },
+    constraints: [
+      { label: 'Must use CASE OF ... ENDCASE', check: 'hasNode', target: 'Case' },
+    ],
+    examinerTip:
+      'CHAR literals use single quotes like \'A\', while STRING literals use double quotes like "Water". Always place OTHERWISE as the final clause before ENDCASE.',
+    starterCode: `// Vending Machine (CASE OF)
+DECLARE Code : CHAR
+
+INPUT Code
+
+CASE OF Code
+  'A' : OUTPUT "Water"
+  // Add remaining cases and OTHERWISE
+ENDCASE
+`,
+    referenceSolution: `DECLARE Code : CHAR
+
+INPUT Code
+
+CASE OF Code
+  'A' : OUTPUT "Water"
+  'B' : OUTPUT "Juice"
+  'C' : OUTPUT "Apple"
+  'D' : OUTPUT "Crisps"
+  OTHERWISE OUTPUT "Invalid Code"
+ENDCASE`,
+    testCases: [
+      { name: 'Normal item A', category: 'Normal', inputs: ['A'], expectedOutput: ['Water'] },
+      { name: 'Normal item C', category: 'Normal', inputs: ['C'], expectedOutput: ['Apple'] },
+      { name: 'Boundary item D', category: 'Boundary', inputs: ['D'], expectedOutput: ['Crisps'] },
+      { name: 'Erroneous code X', category: 'Erroneous', inputs: ['X'], expectedOutput: ['Invalid Code'] },
+    ],
+  },
+  {
+    id: 'ch-02b',
+    tier: 'Tier 2: Selection',
+    title: 'Cinema Ticket Pricing',
+    topic: '8.1.4(b)(f) BOOLEAN Logic & Compound Conditions',
+    scenario:
+      'Input a visitor\'s Age (INTEGER) and IsMember (BOOLEAN: TRUE or FALSE). Standard ticket price is 10, but visitors aged under 12 OR aged 65 and over pay a concession price of 5. If IsMember is TRUE, apply a discount of 2 to the ticket price. Output the final integer Price.',
+    ioFormat: {
+      input: 'Line 1: Age (INTEGER)\nLine 2: IsMember (BOOLEAN)',
+      output: 'Line 1: Final Price (INTEGER)',
+    },
+    constraints: [
+      { label: 'Must use IF...THEN...ELSE...ENDIF', check: 'hasNode', target: 'If' },
+      { label: 'Must use OR logical operator', check: 'hasOperator', target: 'OR' },
+    ],
+    examinerTip:
+      'Use two sequential IF statements: the first sets the base Price using IF Age < 12 OR Age >= 65, and the second checks IF IsMember = TRUE (or simply IF IsMember) to subtract 2.',
+    starterCode: `// Cinema Ticket Pricing
+DECLARE Age : INTEGER
+DECLARE IsMember : BOOLEAN
+DECLARE Price : INTEGER
+
+INPUT Age
+INPUT IsMember
+
+// Determine base price and apply member discount
+
+`,
+    referenceSolution: `DECLARE Age : INTEGER
+DECLARE IsMember : BOOLEAN
+DECLARE Price : INTEGER
+
+INPUT Age
+INPUT IsMember
+
+IF Age < 12 OR Age >= 65
+  THEN
+    Price <- 5
+  ELSE
+    Price <- 10
+ENDIF
+
+IF IsMember = TRUE
+  THEN
+    Price <- Price - 2
+ENDIF
+
+OUTPUT Price`,
+    testCases: [
+      { name: 'Adult non-member (30, FALSE)', category: 'Normal', inputs: ['30', 'FALSE'], expectedOutput: ['10'] },
+      { name: 'Child member (8, TRUE)', category: 'Normal', inputs: ['8', 'TRUE'], expectedOutput: ['3'] },
+      { name: 'Boundary adult age (12, TRUE)', category: 'Boundary', inputs: ['12', 'TRUE'], expectedOutput: ['8'] },
+      { name: 'Boundary senior age (65, FALSE)', category: 'Boundary', inputs: ['65', 'FALSE'], expectedOutput: ['5'] },
+    ],
+  },
+  {
+    id: 'ch-02c',
+    tier: 'Tier 2: Selection',
+    title: 'Leap Year Checker',
+    topic: '8.1.4(f) Precedence of AND, OR & MOD',
+    scenario:
+      'Input a Year (INTEGER). A year is a leap year if it is divisible by 400, OR if it is divisible by 4 AND NOT divisible by 100. Output "Leap Year" or "Not Leap Year".',
+    ioFormat: {
+      input: 'Line 1: Year (INTEGER)',
+      output: 'Line 1: "Leap Year" or "Not Leap Year"',
+    },
+    constraints: [
+      { label: 'Must use MOD', check: 'hasOperator', target: 'MOD' },
+      { label: 'Must use AND', check: 'hasOperator', target: 'AND' },
+      { label: 'Must use OR', check: 'hasOperator', target: 'OR' },
+    ],
+    examinerTip:
+      'Remember <> means "not equal to". Use parentheses to group the compound condition clearly: IF (MOD(Year, 400) = 0) OR (MOD(Year, 4) = 0 AND MOD(Year, 100) <> 0).',
+    starterCode: `// Leap Year Checker
+DECLARE Year : INTEGER
+
+INPUT Year
+
+// Check leap year rules using MOD, AND, OR
+
+`,
+    referenceSolution: `DECLARE Year : INTEGER
+
+INPUT Year
+
+IF (MOD(Year, 400) = 0) OR (MOD(Year, 4) = 0 AND MOD(Year, 100) <> 0)
+  THEN
+    OUTPUT "Leap Year"
+  ELSE
+    OUTPUT "Not Leap Year"
+ENDIF`,
+    testCases: [
+      { name: 'Normal leap year (2024)', category: 'Normal', inputs: ['2024'], expectedOutput: ['Leap Year'] },
+      { name: 'Normal non-leap year (2023)', category: 'Normal', inputs: ['2023'], expectedOutput: ['Not Leap Year'] },
+      { name: 'Century non-leap (1900)', category: 'Boundary', inputs: ['1900'], expectedOutput: ['Not Leap Year'] },
+      { name: '400-year leap (2000)', category: 'Boundary', inputs: ['2000'], expectedOutput: ['Leap Year'] },
+    ],
+  },
+  {
+    id: 'ch-02d',
+    tier: 'Tier 2: Selection',
+    title: 'Day of Week Classifier',
+    topic: '8.1.4(b) CASE OF with Value Ranges',
+    scenario:
+      'Input a day number DayNum (INTEGER, where 1 = Monday and 7 = Sunday). Use a CASE OF statement to output "Weekday" for 1 to 5, "Weekend" for 6 to 7, and "Invalid Day" for any other number.',
+    ioFormat: {
+      input: 'Line 1: DayNum (INTEGER)',
+      output: 'Line 1: "Weekday", "Weekend", or "Invalid Day"',
+    },
+    constraints: [
+      { label: 'Must use CASE OF ... ENDCASE', check: 'hasNode', target: 'Case' },
+    ],
+    examinerTip:
+      'You can match integer ranges in CASE OF using TO, such as 1 TO 5 : OUTPUT "Weekday" and 6 TO 7 : OUTPUT "Weekend", followed by OTHERWISE.',
+    starterCode: `// Day of Week Classifier
+DECLARE DayNum : INTEGER
+
+INPUT DayNum
+
+// Use CASE OF DayNum below
+
+`,
+    referenceSolution: `DECLARE DayNum : INTEGER
+
+INPUT DayNum
+
+CASE OF DayNum
+  1 TO 5 : OUTPUT "Weekday"
+  6 TO 7 : OUTPUT "Weekend"
+  OTHERWISE OUTPUT "Invalid Day"
+ENDCASE`,
+    testCases: [
+      { name: 'Normal weekday (3)', category: 'Normal', inputs: ['3'], expectedOutput: ['Weekday'] },
+      { name: 'Boundary Friday (5)', category: 'Boundary', inputs: ['5'], expectedOutput: ['Weekday'] },
+      { name: 'Boundary Saturday (6)', category: 'Boundary', inputs: ['6'], expectedOutput: ['Weekend'] },
+      { name: 'Erroneous day (0)', category: 'Erroneous', inputs: ['0'], expectedOutput: ['Invalid Day'] },
+    ],
+  },
+
+  // ==========================================
+  // TIER 3: ITERATION (6 Challenges)
+  // ==========================================
+  {
+    id: 'ch-05',
+    tier: 'Tier 3: Iteration',
+    title: 'Times Table & Running Total',
+    topic: '8.1.4(c)(d) Count-Controlled FOR Loop',
+    scenario:
+      'Input an integer N. Using a FOR loop from 1 to 5, output the first 5 multiples of N (one per line: N*1, N*2, ..., N*5), and finally output the running Total of those 5 values on line 6.',
+    ioFormat: {
+      input: 'Line 1: N (INTEGER)',
+      output: 'Lines 1–5: Multiples N*1 through N*5\nLine 6: Total sum of the 5 multiples',
+    },
+    constraints: [
+      { label: 'Must use a FOR...TO...NEXT loop', check: 'hasNode', target: 'For' },
+    ],
+    examinerTip:
+      'Initialize Total <- 0 before the loop begins! Remember to DECLARE your loop counter (e.g., DECLARE Count : INTEGER) and close with NEXT Count.',
+    starterCode: `// Times Table (1 to 5) & Running Total
+DECLARE N : INTEGER
+DECLARE Count : INTEGER
+DECLARE Product : INTEGER
+DECLARE Total : INTEGER
+
+INPUT N
+Total <- 0
+
+// Write your FOR loop below
+
+`,
+    referenceSolution: `DECLARE N : INTEGER
+DECLARE Count : INTEGER
+DECLARE Product : INTEGER
+DECLARE Total : INTEGER
+
+INPUT N
+Total <- 0
+FOR Count <- 1 TO 5
+  Product <- N * Count
+  OUTPUT Product
+  Total <- Total + Product
+NEXT Count
+OUTPUT Total`,
+    testCases: [
+      { name: 'Normal (3 times table)', category: 'Normal', inputs: ['3'], expectedOutput: ['3', '6', '9', '12', '15', '45'] },
+      { name: 'Normal (7 times table)', category: 'Normal', inputs: ['7'], expectedOutput: ['7', '14', '21', '28', '35', '105'] },
+      { name: 'Boundary (0 times table)', category: 'Boundary', inputs: ['0'], expectedOutput: ['0', '0', '0', '0', '0', '0'] },
+      { name: 'Negative number (-2)', category: 'Erroneous', inputs: ['-2'], expectedOutput: ['-2', '-4', '-6', '-8', '-10', '-30'] },
+    ],
+  },
+  {
+    id: 'ch-03b',
+    tier: 'Tier 3: Iteration',
+    title: 'Rocket Countdown (STEP -1)',
+    topic: '8.1.4(c) FOR Loop with Negative STEP',
+    scenario:
+      'Input a starting integer StartNum. If StartNum < 1, output "Invalid". Otherwise, use a FOR loop with STEP -1 to count down from StartNum to 1 (outputting each number on its own line), followed by "Lift Off!" on the final line.',
+    ioFormat: {
+      input: 'Line 1: StartNum (INTEGER)',
+      output: 'StartNum down to 1 (one per line), then "Lift Off!" — or "Invalid"',
+    },
+    constraints: [
+      { label: 'Must use a FOR...TO...STEP...NEXT loop', check: 'hasNode', target: 'For' },
+      { label: 'Must validate StartNum < 1 using IF', check: 'hasNode', target: 'If' },
+    ],
+    examinerTip:
+      'In Cambridge 0478 (p. 44), counting backwards requires an explicit negative increment: FOR i <- StartNum TO 1 STEP -1.',
+    starterCode: `// Rocket Countdown with STEP -1
+DECLARE StartNum : INTEGER
+DECLARE i : INTEGER
+
+INPUT StartNum
+
+// Validate StartNum and count down using STEP -1
+
+`,
+    referenceSolution: `DECLARE StartNum : INTEGER
+DECLARE i : INTEGER
+
+INPUT StartNum
+
+IF StartNum < 1
+  THEN
+    OUTPUT "Invalid"
+  ELSE
+    FOR i <- StartNum TO 1 STEP -1
+      OUTPUT i
+    NEXT i
+    OUTPUT "Lift Off!"
+ENDIF`,
+    testCases: [
+      { name: 'Normal countdown (3)', category: 'Normal', inputs: ['3'], expectedOutput: ['3', '2', '1', 'Lift Off!'] },
+      { name: 'Normal countdown (5)', category: 'Normal', inputs: ['5'], expectedOutput: ['5', '4', '3', '2', '1', 'Lift Off!'] },
+      { name: 'Boundary (1)', category: 'Boundary', inputs: ['1'], expectedOutput: ['1', 'Lift Off!'] },
+      { name: 'Erroneous (0)', category: 'Erroneous', inputs: ['0'], expectedOutput: ['Invalid'] },
+    ],
+  },
+  {
+    id: 'ch-06',
+    tier: 'Tier 3: Iteration',
+    title: 'PIN Validator (Max 3 Attempts)',
+    topic: '8.1.4(c) Post-Condition REPEAT...UNTIL',
+    scenario:
+      'The secret PIN is 1234 (declare as a CONSTANT). Repeatedly input a PIN attempt using a REPEAT...UNTIL loop until either the PIN is correct OR 3 attempts have been used. Output "Access Granted" if correct, otherwise output "Account Locked".',
+    ioFormat: {
+      input: '1 to 3 lines of INTEGER PIN attempts',
+      output: 'Line 1: "Access Granted" or "Account Locked"',
+    },
+    constraints: [
+      { label: 'Must use a REPEAT...UNTIL loop', check: 'hasNode', target: 'Repeat' },
+      { label: 'Must declare SecretPIN as CONSTANT', check: 'hasNode', target: 'Constant' },
+    ],
+    examinerTip:
+      'A REPEAT...UNTIL loop stops when its condition becomes TRUE: UNTIL Pin = SecretPIN OR Attempts = 3. Use an IF after the loop to decide which message to output.',
+    starterCode: `// PIN Entry Validator (Max 3 Attempts)
+CONSTANT SecretPIN <- 1234
+DECLARE Pin : INTEGER
+DECLARE Attempts : INTEGER
+
+Attempts <- 0
+
+// Write your REPEAT...UNTIL loop below
+
+`,
+    referenceSolution: `CONSTANT SecretPIN <- 1234
+DECLARE Pin : INTEGER
+DECLARE Attempts : INTEGER
+
+Attempts <- 0
+REPEAT
+  INPUT Pin
+  Attempts <- Attempts + 1
+UNTIL Pin = SecretPIN OR Attempts = 3
+
+IF Pin = SecretPIN
+  THEN
+    OUTPUT "Access Granted"
+  ELSE
+    OUTPUT "Account Locked"
+ENDIF`,
+    testCases: [
+      { name: 'Correct on 1st try', category: 'Normal', inputs: ['1234'], expectedOutput: ['Access Granted'] },
+      { name: 'Correct on 3rd try (boundary)', category: 'Boundary', inputs: ['1111', '2222', '1234'], expectedOutput: ['Access Granted'] },
+      { name: '3 wrong attempts (locked)', category: 'Erroneous', inputs: ['0000', '9999', '4321'], expectedOutput: ['Account Locked'] },
+      { name: 'Correct on 2nd try', category: 'Normal', inputs: ['5555', '1234'], expectedOutput: ['Access Granted'] },
+    ],
+  },
+  {
+    id: 'ch-03c',
+    tier: 'Tier 3: Iteration',
+    title: 'Range-Validated Input Loop',
+    topic: '7.5 & 8.1.4(c) Input Validation with REPEAT...UNTIL',
+    scenario:
+      'Repeatedly input an exam percentage Score (INTEGER) using a REPEAT...UNTIL loop until Score is between 0 and 100 inclusive. Count how many invalid entries were rejected. Output the accepted Score on line 1 and the Rejected count on line 2.',
+    ioFormat: {
+      input: 'One or more INTEGERs until a value in 0..100 is entered',
+      output: 'Line 1: Accepted Score\nLine 2: Number of rejected entries',
+    },
+    constraints: [
+      { label: 'Must use a REPEAT...UNTIL loop', check: 'hasNode', target: 'Repeat' },
+      { label: 'Must use AND for inclusive range', check: 'hasOperator', target: 'AND' },
+    ],
+    examinerTip:
+      'Inside REPEAT...UNTIL, increment Rejected whenever Score < 0 OR Score > 100. Terminate with UNTIL Score >= 0 AND Score <= 100.',
+    starterCode: `// Range-Validated Input (0 to 100)
+DECLARE Score : INTEGER
+DECLARE Rejected : INTEGER
+
+Rejected <- 0
+
+// Write your REPEAT...UNTIL validation loop below
+
+`,
+    referenceSolution: `DECLARE Score : INTEGER
+DECLARE Rejected : INTEGER
+
+Rejected <- 0
+REPEAT
+  INPUT Score
+  IF Score < 0 OR Score > 100
+    THEN
+      Rejected <- Rejected + 1
+  ENDIF
+UNTIL Score >= 0 AND Score <= 100
+
+OUTPUT Score
+OUTPUT Rejected`,
+    testCases: [
+      { name: 'Valid on 1st attempt', category: 'Normal', inputs: ['75'], expectedOutput: ['75', '0'] },
+      { name: 'Two invalid then valid', category: 'Erroneous', inputs: ['-5', '150', '88'], expectedOutput: ['88', '2'] },
+      { name: 'Boundary 0 accepted', category: 'Boundary', inputs: ['0'], expectedOutput: ['0', '0'] },
+      { name: 'Boundary 100 after 101', category: 'Boundary', inputs: ['101', '100'], expectedOutput: ['100', '1'] },
+    ],
+  },
+  {
+    id: 'ch-07',
+    tier: 'Tier 3: Iteration',
+    title: 'Sentinel Average Calculator',
+    topic: '8.1.4(c) Pre-Condition WHILE...DO...ENDWHILE',
+    scenario:
+      'Read positive integers until the sentinel value -1 is entered. Do NOT include -1 in the total or count. If at least one number was entered, output the average rounded to 1 decimal place using ROUND(Avg, 1). If -1 is entered immediately, output "No Data".',
+    ioFormat: {
+      input: 'Sequence of INTEGERs terminated by -1',
+      output: 'Line 1: Average rounded to 1 d.p., or "No Data"',
+    },
+    constraints: [
+      { label: 'Must use a WHILE...DO...ENDWHILE loop', check: 'hasNode', target: 'While' },
+      { label: 'Must use ROUND()', check: 'hasBuiltin', target: 'ROUND' },
+    ],
+    examinerTip:
+      'Use a "priming read" (INPUT Num) BEFORE the WHILE Num <> -1 DO loop, and another INPUT Num at the very end of the loop body so -1 is never added to Total!',
+    starterCode: `// Sentinel-Controlled Average (-1 to stop)
+DECLARE Num : INTEGER
+DECLARE Total : INTEGER
+DECLARE Count : INTEGER
+DECLARE Avg : REAL
+
+Total <- 0
+Count <- 0
+INPUT Num
+
+// Write your WHILE loop below
+
+`,
+    referenceSolution: `DECLARE Num : INTEGER
+DECLARE Total : INTEGER
+DECLARE Count : INTEGER
+DECLARE Avg : REAL
+
+Total <- 0
+Count <- 0
+INPUT Num
+
+WHILE Num <> -1 DO
+  Total <- Total + Num
+  Count <- Count + 1
+  INPUT Num
+ENDWHILE
+
+IF Count = 0
+  THEN
+    OUTPUT "No Data"
+  ELSE
+    Avg <- Total / Count
+    OUTPUT ROUND(Avg, 1)
+ENDIF`,
+    testCases: [
+      { name: 'Normal (10, 20, 30)', category: 'Normal', inputs: ['10', '20', '30', '-1'], expectedOutput: ['20'] },
+      { name: 'Decimal average (5, 6)', category: 'Normal', inputs: ['5', '6', '-1'], expectedOutput: ['5.5'] },
+      { name: 'Single value (boundary)', category: 'Boundary', inputs: ['42', '-1'], expectedOutput: ['42'] },
+      { name: 'Immediate sentinel (erroneous/empty)', category: 'Erroneous', inputs: ['-1'], expectedOutput: ['No Data'] },
+    ],
+  },
+  {
+    id: 'ch-03d',
+    tier: 'Tier 3: Iteration',
+    title: 'Doubling Savings Goal',
+    topic: '8.1.4(c)(d) Pre-Condition WHILE Growth Loop',
+    scenario:
+      'Input a starting Balance (REAL, > 0) and a Target (REAL). Each year, Balance doubles (Balance <- Balance * 2). Using a WHILE loop, find how many full Years it takes until Balance >= Target. Output Years on line 1 and the final Balance (rounded to 2 d.p.) on line 2.',
+    ioFormat: {
+      input: 'Line 1: Balance (REAL)\nLine 2: Target (REAL)',
+      output: 'Line 1: Years (INTEGER)\nLine 2: Final Balance (REAL, 2 d.p.)',
+    },
+    constraints: [
+      { label: 'Must use a WHILE...DO...ENDWHILE loop', check: 'hasNode', target: 'While' },
+      { label: 'Must use ROUND()', check: 'hasBuiltin', target: 'ROUND' },
+    ],
+    examinerTip:
+      'Because a WHILE loop checks its condition BEFORE running the body, if Balance is already >= Target, the loop runs 0 times and outputs 0 years!',
+    starterCode: `// Doubling Savings Goal (WHILE Loop)
+DECLARE Balance : REAL
+DECLARE Target : REAL
+DECLARE Years : INTEGER
+
+INPUT Balance
+INPUT Target
+Years <- 0
+
+// Write your WHILE loop below
+
+`,
+    referenceSolution: `DECLARE Balance : REAL
+DECLARE Target : REAL
+DECLARE Years : INTEGER
+
+INPUT Balance
+INPUT Target
+Years <- 0
+
+WHILE Balance < Target DO
+  Balance <- Balance * 2
+  Years <- Years + 1
+ENDWHILE
+
+OUTPUT Years
+OUTPUT ROUND(Balance, 2)`,
+    testCases: [
+      { name: 'Normal (100 to 500)', category: 'Normal', inputs: ['100', '500'], expectedOutput: ['3', '800'] },
+      { name: 'Exact match (25 to 100)', category: 'Boundary', inputs: ['25', '100'], expectedOutput: ['2', '100'] },
+      { name: 'Already at target (500, 500)', category: 'Boundary', inputs: ['500', '500'], expectedOutput: ['0', '500'] },
+      { name: 'Decimal balance (1.5 to 10)', category: 'Normal', inputs: ['1.5', '10'], expectedOutput: ['3', '12'] },
+    ],
+  },
+
+  // ==========================================
+  // TIER 4: STRINGS & ARRAYS (3 Challenges)
+  // ==========================================
+  {
+    id: 'ch-08',
+    tier: 'Tier 4: Strings & Arrays',
+    title: 'Username Generator',
+    topic: '8.1.4(e) String Manipulation (1-Based SUBSTRING)',
+    scenario:
+      'Input a FirstName and LastName (both STRING). Generate a school username consisting of: the first letter of FirstName in UPPERCASE + the first 3 letters of LastName in lowercase, followed on the next line by the total LENGTH of the username.',
+    ioFormat: {
+      input: 'Line 1: FirstName (STRING)\nLine 2: LastName (STRING)',
+      output: 'Line 1: Username (e.g., "Asmi")\nLine 2: Length of Username (INTEGER)',
+    },
+    constraints: [
+      { label: 'Must use SUBSTRING()', check: 'hasBuiltin', target: 'SUBSTRING' },
+      { label: 'Must use UCASE() and LCASE()', check: 'hasBuiltin', target: 'UCASE' },
+      { label: 'Must use LENGTH()', check: 'hasBuiltin', target: 'LENGTH' },
+    ],
+    examinerTip:
+      'In Cambridge 0478, SUBSTRING(Str, 1, 3) starts at position 1 (NOT 0!) and extracts 3 characters. You can join strings with + or &.',
+    starterCode: `// Username Generator
+DECLARE FirstName : STRING
+DECLARE LastName : STRING
+DECLARE Username : STRING
+
+INPUT FirstName
+INPUT LastName
+
+// Build Username using UCASE, LCASE, SUBSTRING and output with LENGTH
+
+`,
+    referenceSolution: `DECLARE FirstName : STRING
+DECLARE LastName : STRING
+DECLARE Username : STRING
+
+INPUT FirstName
+INPUT LastName
+Username <- UCASE(SUBSTRING(FirstName, 1, 1)) + LCASE(SUBSTRING(LastName, 1, 3))
+OUTPUT Username
+OUTPUT LENGTH(Username)`,
+    testCases: [
+      { name: 'Normal (Alice Smith)', category: 'Normal', inputs: ['Alice', 'Smith'], expectedOutput: ['Asmi', '4'] },
+      { name: 'Lowercase input (ben JONES)', category: 'Normal', inputs: ['ben', 'JONES'], expectedOutput: ['Bjon', '4'] },
+      { name: 'Short surname (Li Wu)', category: 'Boundary', inputs: ['Li', 'Wu'], expectedOutput: ['Lwu', '3'] },
+      { name: 'Single-letter surname (Sam O)', category: 'Boundary', inputs: ['Sam', 'O'], expectedOutput: ['So', '2'] },
+    ],
+  },
+  {
+    id: 'ch-09',
+    tier: 'Tier 4: Strings & Arrays',
+    title: '1D Array & Linear Search',
+    topic: '8.2 & 7.4 1-Based Array Linear Search',
+    scenario:
+      'Declare a 1-based array Names : ARRAY[1:5] OF STRING. Input 5 student names into indices 1 to 5, then input a Target name. Perform a linear search and output the 1-based index where Target is found, or "Not Found" if it is not in the array.',
+    ioFormat: {
+      input: 'Lines 1–5: 5 student names\nLine 6: Target name to search',
+      output: 'Line 1: 1-based index (1–5) or "Not Found"',
+    },
+    constraints: [
+      { label: 'Must declare a 1D ARRAY', check: 'hasArrayDim', target: 1 },
+      { label: 'Must use a loop for searching', check: 'hasNode', target: 'For' },
+    ],
+    examinerTip:
+      'Use a BOOLEAN flag Found <- FALSE and an INTEGER Pos <- 0. Remember: accessing Names[0] on ARRAY[1:5] will trigger an IndexOutOfBounds error!',
+    starterCode: `// 1D Array & Linear Search
+DECLARE Names : ARRAY[1:5] OF STRING
+DECLARE Target : STRING
+DECLARE i : INTEGER
+DECLARE Found : BOOLEAN
+DECLARE Pos : INTEGER
+
+FOR i <- 1 TO 5
+  INPUT Names[i]
+NEXT i
+INPUT Target
+
+// Implement Linear Search below
+
+`,
+    referenceSolution: `DECLARE Names : ARRAY[1:5] OF STRING
+DECLARE Target : STRING
+DECLARE i : INTEGER
+DECLARE Found : BOOLEAN
+DECLARE Pos : INTEGER
+
+FOR i <- 1 TO 5
+  INPUT Names[i]
+NEXT i
+INPUT Target
+
+Found <- FALSE
+Pos <- 0
+FOR i <- 1 TO 5
+  IF Names[i] = Target AND NOT Found
+    THEN
+      Found <- TRUE
+      Pos <- i
+  ENDIF
+NEXT i
+
+IF Found
+  THEN
+    OUTPUT Pos
+  ELSE
+    OUTPUT "Not Found"
+ENDIF`,
+    testCases: [
+      { name: 'Found in middle (index 3)', category: 'Normal', inputs: ['Ali', 'Bea', 'Chen', 'Dan', 'Eva', 'Chen'], expectedOutput: ['3'] },
+      { name: 'Found at first index (boundary)', category: 'Boundary', inputs: ['Ali', 'Bea', 'Chen', 'Dan', 'Eva', 'Ali'], expectedOutput: ['1'] },
+      { name: 'Found at last index (boundary)', category: 'Boundary', inputs: ['Ali', 'Bea', 'Chen', 'Dan', 'Eva', 'Eva'], expectedOutput: ['5'] },
+      { name: 'Not in array (erroneous)', category: 'Erroneous', inputs: ['Ali', 'Bea', 'Chen', 'Dan', 'Eva', 'Zara'], expectedOutput: ['Not Found'] },
+    ],
+  },
+  {
+    id: 'ch-10',
+    tier: 'Tier 4: Strings & Arrays',
+    title: '1D Array Min, Max & Average',
+    topic: '7.4 Standard Methods of Solution',
+    scenario:
+      'Declare Scores : ARRAY[1:5] OF INTEGER. Input 5 integer scores into the array, then find and output: (1) Highest score, (2) Lowest score, and (3) Average rounded to 1 decimal place using ROUND().',
+    ioFormat: {
+      input: 'Lines 1–5: 5 INTEGER scores',
+      output: 'Line 1: Highest\nLine 2: Lowest\nLine 3: Average (1 d.p.)',
+    },
+    constraints: [
+      { label: 'Must declare a 1D ARRAY', check: 'hasArrayDim', target: 1 },
+      { label: 'Must use ROUND()', check: 'hasBuiltin', target: 'ROUND' },
+    ],
+    examinerTip:
+      'Initialize Highest <- Scores[1] and Lowest <- Scores[1] (NOT 0!) so your algorithm works even when all scores are negative or all above 0.',
+    starterCode: `// Highest, Lowest & Average Score
+DECLARE Scores : ARRAY[1:5] OF INTEGER
+DECLARE i : INTEGER
+DECLARE Highest : INTEGER
+DECLARE Lowest : INTEGER
+DECLARE Total : INTEGER
+
+FOR i <- 1 TO 5
+  INPUT Scores[i]
+NEXT i
+
+// Find Highest, Lowest, and Average below
+
+`,
+    referenceSolution: `DECLARE Scores : ARRAY[1:5] OF INTEGER
+DECLARE i : INTEGER
+DECLARE Highest : INTEGER
+DECLARE Lowest : INTEGER
+DECLARE Total : INTEGER
+
+FOR i <- 1 TO 5
+  INPUT Scores[i]
+NEXT i
+
+Highest <- Scores[1]
+Lowest <- Scores[1]
+Total <- 0
+
+FOR i <- 1 TO 5
+  IF Scores[i] > Highest
+    THEN
+      Highest <- Scores[i]
+  ENDIF
+  IF Scores[i] < Lowest
+    THEN
+      Lowest <- Scores[i]
+  ENDIF
+  Total <- Total + Scores[i]
+NEXT i
+
+OUTPUT Highest
+OUTPUT Lowest
+OUTPUT ROUND(Total / 5, 1)`,
+    testCases: [
+      { name: 'Normal scores', category: 'Normal', inputs: ['60', '85', '70', '90', '55'], expectedOutput: ['90', '55', '72'] },
+      { name: 'All equal (boundary)', category: 'Boundary', inputs: ['50', '50', '50', '50', '50'], expectedOutput: ['50', '50', '50'] },
+      { name: 'Descending with decimal avg', category: 'Normal', inputs: ['10', '9', '8', '7', '5'], expectedOutput: ['10', '5', '7.8'] },
+      { name: 'Negative temperatures (edge)', category: 'Erroneous', inputs: ['-5', '-12', '-3', '-8', '-2'], expectedOutput: ['-2', '-12', '-6'] },
+    ],
+  },
+
+  // ==========================================
+  // TIER 5: ADVANCED (2 Challenges)
+  // ==========================================
+  {
+    id: 'ch-11',
+    tier: 'Tier 5: Advanced',
+    title: '2D Array Grid Counter',
+    topic: '8.2 Two-Dimensional Arrays & Nested Loops',
+    scenario:
+      'Declare Grid : ARRAY[1:4, 1:4] OF CHAR. Initialize every cell to \'.\', then place \'X\' on the main diagonal (Grid[1,1], Grid[2,2], Grid[3,3], Grid[4,4]). Next, input a single Target character (CHAR), count how many times Target appears in the 4x4 grid using nested FOR loops, and output the count.',
+    ioFormat: {
+      input: 'Line 1: Target (CHAR)',
+      output: 'Line 1: Count of occurrences (INTEGER)',
+    },
+    constraints: [
+      { label: 'Must declare a 2D ARRAY[1:4, 1:4]', check: 'hasArrayDim', target: 2 },
+      { label: 'Must use FOR loops', check: 'hasNode', target: 'For' },
+    ],
+    examinerTip:
+      'Access 2D array cells using a comma inside single brackets: Grid[Row, Col], NOT Grid[Row][Col].',
+    starterCode: `// 2D Array Grid Counter (1:4, 1:4)
+DECLARE Grid : ARRAY[1:4, 1:4] OF CHAR
+DECLARE Row : INTEGER
+DECLARE Col : INTEGER
+DECLARE Target : CHAR
+DECLARE Count : INTEGER
+
+// 1. Initialize Grid with '.' and put 'X' on main diagonal
+// 2. INPUT Target and count occurrences
+
+`,
+    referenceSolution: `DECLARE Grid : ARRAY[1:4, 1:4] OF CHAR
+DECLARE Row : INTEGER
+DECLARE Col : INTEGER
+DECLARE Target : CHAR
+DECLARE Count : INTEGER
+
+FOR Row <- 1 TO 4
+  FOR Col <- 1 TO 4
+    IF Row = Col
+      THEN
+        Grid[Row, Col] <- 'X'
+      ELSE
+        Grid[Row, Col] <- '.'
+    ENDIF
+  NEXT Col
+NEXT Row
+
+INPUT Target
+Count <- 0
+FOR Row <- 1 TO 4
+  FOR Col <- 1 TO 4
+    IF Grid[Row, Col] = Target
+      THEN
+        Count <- Count + 1
+    ENDIF
+  NEXT Col
+NEXT Row
+OUTPUT Count`,
+    testCases: [
+      { name: 'Count diagonal X', category: 'Normal', inputs: ['X'], expectedOutput: ['4'] },
+      { name: 'Count background dots', category: 'Normal', inputs: ['.'], expectedOutput: ['12'] },
+      { name: 'Absent character O (boundary)', category: 'Boundary', inputs: ['O'], expectedOutput: ['0'] },
+      { name: 'Lowercase x (case sensitive)', category: 'Erroneous', inputs: ['x'], expectedOutput: ['0'] },
+    ],
+  },
+  {
+    id: 'ch-12',
+    tier: 'Tier 5: Advanced',
+    title: 'Functions & Procedures',
+    topic: '8.1.6 Defining & Calling Functions',
+    scenario:
+      'Define FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN that returns TRUE if Num is even and FALSE otherwise. Then input an integer Limit (INTEGER), loop from 1 to Limit, and output every number i for which IsEven(i) is TRUE (if Limit < 2, output "None").',
+    ioFormat: {
+      input: 'Line 1: Limit (INTEGER)',
+      output: 'All even integers from 1 to Limit (one per line), or "None"',
+    },
+    constraints: [
+      { label: 'Must define FUNCTION IsEven', check: 'hasFunction', target: 'IsEven' },
+      { label: 'Must use RETURN inside function', check: 'hasNode', target: 'Return' },
+      { label: 'Must use a FOR loop', check: 'hasNode', target: 'For' },
+    ],
+    examinerTip:
+      'Define functions at the top of your program. Never use CALL with a FUNCTION — call it directly in an expression like IF IsEven(i) = TRUE THEN.',
+    starterCode: `// FUNCTION IsEven
+FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN
+  // Return TRUE if Num is even, FALSE otherwise
+ENDFUNCTION
+
+DECLARE Limit : INTEGER
+DECLARE i : INTEGER
+
+INPUT Limit
+
+// Loop 1 TO Limit and output even numbers (or "None" if Limit < 2)
+
+`,
+    referenceSolution: `FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN
+  IF MOD(Num, 2) = 0
+    THEN
+      RETURN TRUE
+    ELSE
+      RETURN FALSE
+  ENDIF
+ENDFUNCTION
+
+DECLARE Limit : INTEGER
+DECLARE i : INTEGER
+
+INPUT Limit
+IF Limit < 2
+  THEN
+    OUTPUT "None"
+  ELSE
+    FOR i <- 1 TO Limit
+      IF IsEven(i) = TRUE
+        THEN
+          OUTPUT i
+      ENDIF
+    NEXT i
+ENDIF`,
+    testCases: [
+      { name: 'Normal (Limit = 6)', category: 'Normal', inputs: ['6'], expectedOutput: ['2', '4', '6'] },
+      { name: 'Odd limit (Limit = 7)', category: 'Normal', inputs: ['7'], expectedOutput: ['2', '4', '6'] },
+      { name: 'Boundary (Limit = 2)', category: 'Boundary', inputs: ['2'], expectedOutput: ['2'] },
+      { name: 'No evens (Limit = 1)', category: 'Erroneous', inputs: ['1'], expectedOutput: ['None'] },
+    ],
+  },
+];
+
+export const CHALLENGES = RAW_CHALLENGES.map((ch, idx) => ({
+  ...ch,
+  number: idx + 1,
+}));
