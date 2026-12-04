@@ -21,6 +21,7 @@ export function checkConstraints(ast, constraints = []) {
   const foundOperators = new Set();
   const foundBuiltins = new Set();
   const foundFunctions = new Set();
+  const foundProcedures = new Set();
   const foundArrayDims = new Set();
 
   walkAst(ast, (node) => {
@@ -28,6 +29,7 @@ export function checkConstraints(ast, constraints = []) {
     if (node.type === 'BinaryExpr') foundOperators.add(node.operator);
     if (node.type === 'BuiltinCall') foundBuiltins.add(node.name);
     if (node.type === 'FunctionDecl') foundFunctions.add(node.name.toLowerCase());
+    if (node.type === 'ProcedureDecl') foundProcedures.add(node.name.toLowerCase());
     if (node.type === 'DeclareArray') foundArrayDims.add(node.dimensions.length);
   });
 
@@ -45,6 +47,9 @@ export function checkConstraints(ast, constraints = []) {
         break;
       case 'hasFunction':
         met = foundFunctions.has(c.target.toLowerCase());
+        break;
+      case 'hasProcedure':
+        met = foundProcedures.has(c.target.toLowerCase());
         break;
       case 'hasArrayDim':
         met = foundArrayDims.has(c.target);

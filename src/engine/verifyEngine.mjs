@@ -5,7 +5,8 @@ import { runChallengeTests } from './testRunner.js';
 import { evaluateFifteenMarker } from './fifteenMarkerGrader.js';
 import { runWithInputs, InterpreterSession } from './interpreter.js';
 
-console.log('=== 1. Verifying all 21 Core Challenge Reference Solutions ===');
+console.log(`=== 1. Verifying all ${CHALLENGES.length} Core Challenge Reference Solutions ===`);
+assert.equal(CHALLENGES.length, 25, 'Expected exactly 25 Core Challenges');
 for (const ch of CHALLENGES) {
   const res = runChallengeTests(ch.referenceSolution, ch);
   if (!res.passedAll) {

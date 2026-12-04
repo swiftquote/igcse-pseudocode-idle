@@ -237,7 +237,7 @@ OUTPUT ROUND(Fahrenheit, 1)`,
       { name: 'Boiling point (100 C)', category: 'Boundary', inputs: ['100'], expectedOutput: ['212'] },
       { name: 'Freezing point (0 C)', category: 'Boundary', inputs: ['0'], expectedOutput: ['32'] },
       { name: 'Body temperature (37 C)', category: 'Normal', inputs: ['37'], expectedOutput: ['98.6'] },
-      { name: 'Negative crossover (-40 C)', category: 'Erroneous', inputs: ['-40'], expectedOutput: ['-40'] },
+      { name: 'Negative crossover (-40 C)', category: 'Boundary', inputs: ['-40'], expectedOutput: ['-40'] },
     ],
   },
   {
@@ -676,7 +676,7 @@ OUTPUT Total`,
       { name: 'Normal (3 times table)', category: 'Normal', inputs: ['3'], expectedOutput: ['3', '6', '9', '12', '15', '45'] },
       { name: 'Normal (7 times table)', category: 'Normal', inputs: ['7'], expectedOutput: ['7', '14', '21', '28', '35', '105'] },
       { name: 'Boundary (0 times table)', category: 'Boundary', inputs: ['0'], expectedOutput: ['0', '0', '0', '0', '0', '0'] },
-      { name: 'Negative number (-2)', category: 'Erroneous', inputs: ['-2'], expectedOutput: ['-2', '-4', '-6', '-8', '-10', '-30'] },
+      { name: 'Negative number (-2)', category: 'Boundary', inputs: ['-2'], expectedOutput: ['-2', '-4', '-6', '-8', '-10', '-30'] },
     ],
   },
   {
@@ -1034,12 +1034,11 @@ OUTPUT LENGTH(Code)  // 5`,
     starterCode: `// Username Generator
 DECLARE FirstName : STRING
 DECLARE LastName : STRING
-DECLARE Username : STRING
 
 INPUT FirstName
 INPUT LastName
 
-// Build Username using UCASE, LCASE, SUBSTRING and output with LENGTH
+// Declare any working variable(s), build Username using UCASE, LCASE, SUBSTRING, and output with LENGTH
 
 `,
     referenceSolution: `DECLARE FirstName : STRING
@@ -1093,16 +1092,9 @@ NEXT i`,
     starterCode: `// 1D Array & Linear Search
 DECLARE Names : ARRAY[1:5] OF STRING
 DECLARE Target : STRING
-DECLARE i : INTEGER
-DECLARE Found : BOOLEAN
-DECLARE Pos : INTEGER
 
-FOR i <- 1 TO 5
-  INPUT Names[i]
-NEXT i
-INPUT Target
-
-// Implement Linear Search below
+// Declare your loop counter and search variables (e.g. Found, Pos)
+// Input 5 names into Names[1..5], input Target, then implement Linear Search
 
 `,
     referenceSolution: `DECLARE Names : ARRAY[1:5] OF STRING
@@ -1168,16 +1160,9 @@ NEXT i`,
     },
     starterCode: `// Highest, Lowest & Average Score
 DECLARE Scores : ARRAY[1:5] OF INTEGER
-DECLARE i : INTEGER
-DECLARE Highest : INTEGER
-DECLARE Lowest : INTEGER
-DECLARE Total : INTEGER
 
-FOR i <- 1 TO 5
-  INPUT Scores[i]
-NEXT i
-
-// Find Highest, Lowest, and Average below
+// Declare your loop counter and tracking variables (Highest, Lowest, Total)
+// Input 5 scores into Scores[1..5], then output Highest, Lowest, and Average (1 d.p.)
 
 `,
     referenceSolution: `DECLARE Scores : ARRAY[1:5] OF INTEGER
@@ -1218,7 +1203,7 @@ OUTPUT ROUND(Total / 5, 1)`,
   },
 
   // ==========================================
-  // TIER 5: ADVANCED (2 Challenges)
+  // TIER 5: ADVANCED (6 Challenges)
   // ==========================================
   {
     id: 'ch-11',
@@ -1252,11 +1237,9 @@ NEXT r`,
     },
     starterCode: `// 2D Array Grid Counter (1:4, 1:4)
 DECLARE Grid : ARRAY[1:4, 1:4] OF CHAR
-DECLARE Row : INTEGER
-DECLARE Col : INTEGER
 DECLARE Target : CHAR
-DECLARE Count : INTEGER
 
+// Declare your Row, Col, and Count variables
 // 1. Initialize Grid with '.' and put 'X' on main diagonal
 // 2. INPUT Target and count occurrences
 
@@ -1299,7 +1282,7 @@ OUTPUT Count`,
   {
     id: 'ch-12',
     tier: 'Tier 5: Advanced',
-    title: 'Functions & Procedures',
+    title: 'User-Defined Function (IsEven)',
     topic: '8.1.6 Defining & Calling Functions',
     scenario:
       'Define FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN that returns TRUE if Num is even and FALSE otherwise. Then input an integer Limit (INTEGER), loop from 1 to Limit, and output every number i for which IsEven(i) is TRUE (if Limit < 2, output "None").',
@@ -1331,11 +1314,10 @@ FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN
 ENDFUNCTION
 
 DECLARE Limit : INTEGER
-DECLARE i : INTEGER
 
 INPUT Limit
 
-// Loop 1 TO Limit and output even numbers (or "None" if Limit < 2)
+// Declare your loop counter, loop 1 TO Limit, and output even numbers (or "None" if Limit < 2)
 
 `,
     referenceSolution: `FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN
@@ -1367,6 +1349,299 @@ ENDIF`,
       { name: 'Odd limit (Limit = 7)', category: 'Normal', inputs: ['7'], expectedOutput: ['2', '4', '6'] },
       { name: 'Boundary (Limit = 2)', category: 'Boundary', inputs: ['2'], expectedOutput: ['2'] },
       { name: 'No evens (Limit = 1)', category: 'Erroneous', inputs: ['1'], expectedOutput: ['None'] },
+    ],
+  },
+  {
+    id: 'ch-13',
+    tier: 'Tier 5: Advanced',
+    title: 'Procedures & CALL',
+    topic: '8.1.6 Defining & Calling Procedures',
+    scenario:
+      'Define PROCEDURE DisplayLine(Item : STRING, Qty : INTEGER, UnitPrice : REAL) that calculates Qty * UnitPrice, rounds the total to 2 decimal places using ROUND(), and outputs "<Item>: <Total>" (for example, "Pen: 4.5"). In the main program, input two items (Item1, Qty1, Price1 and Item2, Qty2, Price2) and invoke the procedure twice using CALL DisplayLine(...).',
+    ioFormat: {
+      input: 'Lines 1–3: Item1 (STRING), Qty1 (INTEGER), Price1 (REAL)\nLines 4–6: Item2 (STRING), Qty2 (INTEGER), Price2 (REAL)',
+      output: 'Line 1: <Item1>: <Total1>\nLine 2: <Item2>: <Total2>',
+    },
+    constraints: [
+      { label: 'Must define PROCEDURE DisplayLine', check: 'hasProcedure', target: 'DisplayLine' },
+      { label: 'Must invoke DisplayLine using CALL', check: 'hasNode', target: 'CallStmt' },
+      { label: 'Must use ROUND()', check: 'hasBuiltin', target: 'ROUND' },
+    ],
+    examinerTip:
+      'Unlike a FUNCTION, a PROCEDURE does not return a value and must be invoked on its own line with CALL DisplayLine(Item1, Qty1, Price1).',
+    conceptGuide: {
+      explanation:
+        'A PROCEDURE groups reusable statements under a name and accepts parameters by value (Param : DATATYPE). Invoke a procedure using CALL followed by its name and arguments.',
+      syntaxExample: `PROCEDURE ShowScore(Player : STRING, Points : INTEGER)
+  OUTPUT Player, ": ", Points
+ENDPROCEDURE
+
+CALL ShowScore("Maya", 42)`,
+    },
+    starterCode: `// PROCEDURE DisplayLine
+PROCEDURE DisplayLine(Item : STRING, Qty : INTEGER, UnitPrice : REAL)
+  // Calculate total, round to 2 d.p., and output Item, ": ", Total
+ENDPROCEDURE
+
+DECLARE Item1 : STRING
+DECLARE Qty1 : INTEGER
+DECLARE Price1 : REAL
+DECLARE Item2 : STRING
+DECLARE Qty2 : INTEGER
+DECLARE Price2 : REAL
+
+// Input both items and CALL DisplayLine twice
+
+`,
+    referenceSolution: `PROCEDURE DisplayLine(Item : STRING, Qty : INTEGER, UnitPrice : REAL)
+  DECLARE Total : REAL
+  Total <- ROUND(Qty * UnitPrice, 2)
+  OUTPUT Item, ": ", Total
+ENDPROCEDURE
+
+DECLARE Item1 : STRING
+DECLARE Qty1 : INTEGER
+DECLARE Price1 : REAL
+DECLARE Item2 : STRING
+DECLARE Qty2 : INTEGER
+DECLARE Price2 : REAL
+
+INPUT Item1
+INPUT Qty1
+INPUT Price1
+INPUT Item2
+INPUT Qty2
+INPUT Price2
+
+CALL DisplayLine(Item1, Qty1, Price1)
+CALL DisplayLine(Item2, Qty2, Price2)`,
+    testCases: [
+      { name: 'Normal two items', category: 'Normal', inputs: ['Pen', '3', '1.5', 'Book', '2', '4.25'], expectedOutput: ['Pen: 4.5', 'Book: 8.5'] },
+      { name: 'Rounding to 2 d.p.', category: 'Normal', inputs: ['Apple', '3', '0.335', 'Juice', '1', '2.99'], expectedOutput: ['Apple: 1.01', 'Juice: 2.99'] },
+      { name: 'Zero quantity (boundary)', category: 'Boundary', inputs: ['Eraser', '0', '0.75', 'Ruler', '1', '1.2'], expectedOutput: ['Eraser: 0', 'Ruler: 1.2'] },
+      { name: 'Whole dollar prices (boundary)', category: 'Boundary', inputs: ['Bag', '1', '25', 'Cap', '4', '10'], expectedOutput: ['Bag: 25', 'Cap: 40'] },
+    ],
+  },
+  {
+    id: 'ch-14',
+    tier: 'Tier 5: Advanced',
+    title: 'Length & Presence Validation',
+    topic: '7.5 Validation Checks',
+    scenario:
+      'Repeatedly input Password (STRING) using a REPEAT...UNTIL loop until it is non-empty (Password <> "") AND at least 8 characters long (LENGTH(Password) >= 8). Inside the loop, output "Missing" if empty, or "Too Short" if LENGTH(Password) < 8, and count each rejected attempt. Once valid, output "Accepted" on the next line and the rejected count on the final line.',
+    ioFormat: {
+      input: 'One or more STRING password attempts until valid (length >= 8)',
+      output: 'Any "Missing" / "Too Short" rejection messages, then "Accepted", then Rejected count (INTEGER)',
+    },
+    constraints: [
+      { label: 'Must use a REPEAT...UNTIL loop', check: 'hasNode', target: 'Repeat' },
+      { label: 'Must use LENGTH()', check: 'hasBuiltin', target: 'LENGTH' },
+    ],
+    examinerTip:
+      'Check Password = "" BEFORE checking LENGTH(Password) < 8 using IF...ELSE IF so an empty string outputs "Missing" rather than "Too Short".',
+    conceptGuide: {
+      explanation:
+        'Presence checks test whether a string is empty (Str = "") and length checks use LENGTH(Str). Combining both inside a REPEAT...UNTIL loop ensures invalid inputs are rejected with clear feedback before continuing.',
+      syntaxExample: `DECLARE Code : STRING
+REPEAT
+  INPUT Code
+  IF Code = ""
+    THEN
+      OUTPUT "Missing"
+    ELSE
+      IF LENGTH(Code) < 4
+        THEN
+          OUTPUT "Too Short"
+      ENDIF
+  ENDIF
+UNTIL Code <> "" AND LENGTH(Code) >= 4`,
+    },
+    starterCode: `// Length & Presence Validation
+DECLARE Password : STRING
+
+// Declare your rejection counter, validate Password with REPEAT...UNTIL,
+// output "Missing" or "Too Short" on invalid attempts, then "Accepted" and Rejected count
+
+`,
+    referenceSolution: `DECLARE Password : STRING
+DECLARE Rejected : INTEGER
+
+Rejected <- 0
+REPEAT
+  INPUT Password
+  IF Password = ""
+    THEN
+      OUTPUT "Missing"
+      Rejected <- Rejected + 1
+    ELSE
+      IF LENGTH(Password) < 8
+        THEN
+          OUTPUT "Too Short"
+          Rejected <- Rejected + 1
+      ENDIF
+  ENDIF
+UNTIL Password <> "" AND LENGTH(Password) >= 8
+
+OUTPUT "Accepted"
+OUTPUT Rejected`,
+    testCases: [
+      { name: 'Valid on first attempt', category: 'Normal', inputs: ['Secure99'], expectedOutput: ['Accepted', '0'] },
+      { name: 'Boundary 8-character password', category: 'Boundary', inputs: ['abcd1234'], expectedOutput: ['Accepted', '0'] },
+      { name: 'Missing then too short then valid', category: 'Erroneous', inputs: ['', 'abc', 'StrongPass1'], expectedOutput: ['Missing', 'Too Short', 'Accepted', '2'] },
+      { name: 'Boundary 7 chars rejected then 8 accepted', category: 'Boundary', inputs: ['1234567', '12345678'], expectedOutput: ['Too Short', 'Accepted', '1'] },
+    ],
+  },
+  {
+    id: 'ch-15',
+    tier: 'Tier 5: Advanced',
+    title: 'Optimised Bubble Sort',
+    topic: '7.4 Standard Sorting Algorithm',
+    scenario:
+      'Declare Nums : ARRAY[1:5] OF INTEGER. Input 5 integers into Nums[1..5], sort them into ascending order using an optimised Bubble Sort with a Swapped : BOOLEAN early-exit flag, and output the 5 sorted numbers one per line.',
+    ioFormat: {
+      input: 'Lines 1–5: 5 INTEGER values',
+      output: 'Lines 1–5: The 5 INTEGER values in ascending order',
+    },
+    constraints: [
+      { label: 'Must declare a 1D ARRAY[1:5]', check: 'hasArrayDim', target: 1 },
+      { label: 'Must use a WHILE loop for early exit', check: 'hasNode', target: 'While' },
+      { label: 'Must use a FOR loop for each pass', check: 'hasNode', target: 'For' },
+    ],
+    examinerTip:
+      'Set Swapped <- TRUE before the WHILE loop. At the start of each pass set Swapped <- FALSE, loop FOR i <- 1 TO Top - 1, swap using Temp if Nums[i] > Nums[i + 1] (setting Swapped <- TRUE), and decrement Top <- Top - 1.',
+    conceptGuide: {
+      explanation:
+        'An optimised Bubble Sort uses a BOOLEAN flag (Swapped) and an outer WHILE loop so sorting stops as soon as a full pass completes with zero swaps, plus a shrinking upper bound (Top) since the largest element settles at the end of each pass.',
+      syntaxExample: `Swapped <- TRUE
+Top <- 5
+WHILE Swapped = TRUE AND Top > 1 DO
+  Swapped <- FALSE
+  FOR i <- 1 TO Top - 1
+    IF Arr[i] > Arr[i + 1]
+      THEN
+        Temp <- Arr[i]
+        Arr[i] <- Arr[i + 1]
+        Arr[i + 1] <- Temp
+        Swapped <- TRUE
+    ENDIF
+  NEXT i
+  Top <- Top - 1
+ENDWHILE`,
+    },
+    starterCode: `// Optimised Bubble Sort (Ascending)
+DECLARE Nums : ARRAY[1:5] OF INTEGER
+
+// Declare your loop, swap, and BOOLEAN Swapped variables
+// Input 5 integers into Nums[1..5], sort ascending, and output each value
+
+`,
+    referenceSolution: `DECLARE Nums : ARRAY[1:5] OF INTEGER
+DECLARE i : INTEGER
+DECLARE Top : INTEGER
+DECLARE Temp : INTEGER
+DECLARE Swapped : BOOLEAN
+
+FOR i <- 1 TO 5
+  INPUT Nums[i]
+NEXT i
+
+Swapped <- TRUE
+Top <- 5
+WHILE Swapped = TRUE AND Top > 1 DO
+  Swapped <- FALSE
+  FOR i <- 1 TO Top - 1
+    IF Nums[i] > Nums[i + 1]
+      THEN
+        Temp <- Nums[i]
+        Nums[i] <- Nums[i + 1]
+        Nums[i + 1] <- Temp
+        Swapped <- TRUE
+    ENDIF
+  NEXT i
+  Top <- Top - 1
+ENDWHILE
+
+FOR i <- 1 TO 5
+  OUTPUT Nums[i]
+NEXT i`,
+    testCases: [
+      { name: 'Unsorted normal list', category: 'Normal', inputs: ['42', '15', '8', '23', '4'], expectedOutput: ['4', '8', '15', '23', '42'] },
+      { name: 'Already sorted (early-exit boundary)', category: 'Boundary', inputs: ['1', '2', '3', '4', '5'], expectedOutput: ['1', '2', '3', '4', '5'] },
+      { name: 'Reverse sorted (worst case)', category: 'Boundary', inputs: ['50', '40', '30', '20', '10'], expectedOutput: ['10', '20', '30', '40', '50'] },
+      { name: 'Duplicates and negatives', category: 'Erroneous', inputs: ['5', '-3', '5', '0', '-3'], expectedOutput: ['-3', '-3', '0', '5', '5'] },
+    ],
+  },
+  {
+    id: 'ch-16',
+    tier: 'Tier 5: Advanced',
+    title: 'Sequential File Filter (EOF)',
+    topic: '8.3 File Handling',
+    scenario:
+      'Input 4 integer exam marks and write each one to "Marks.txt" (using OPENFILE ... FOR WRITE, WRITEFILE, and CLOSEFILE). Then reopen "Marks.txt" FOR READ and open "Passed.txt" FOR WRITE, loop WHILE NOT EOF("Marks.txt") DO using READFILE, write every mark >= 50 to "Passed.txt" while counting how many passed, close both files, and output the total count of passing marks.',
+    ioFormat: {
+      input: 'Lines 1–4: 4 INTEGER exam marks',
+      output: 'Line 1: Count of marks >= 50 (INTEGER)',
+    },
+    constraints: [
+      { label: 'Must use a WHILE loop', check: 'hasNode', target: 'While' },
+      { label: 'Must use EOF() to detect end of file', check: 'hasBuiltin', target: 'EOF' },
+    ],
+    examinerTip:
+      'Always CLOSEFILE "Marks.txt" after writing before reopening it FOR READ. Use WHILE NOT EOF("Marks.txt") DO to read every line safely until the end of the file.',
+    conceptGuide: {
+      explanation:
+        'Cambridge 0478 file handling uses OPENFILE "<name>" FOR WRITE/READ, WRITEFILE, READFILE, CLOSEFILE, and EOF("<name>"). EOF() returns TRUE once all lines have been read.',
+      syntaxExample: `OPENFILE "Log.txt" FOR WRITE
+WRITEFILE "Log.txt", 75
+CLOSEFILE "Log.txt"
+
+OPENFILE "Log.txt" FOR READ
+WHILE NOT EOF("Log.txt") DO
+  READFILE "Log.txt", Value
+  OUTPUT Value
+ENDWHILE
+CLOSEFILE "Log.txt"`,
+    },
+    starterCode: `// Sequential File Filter with EOF()
+DECLARE Mark : INTEGER
+
+// Declare your loop counter and passing count
+// 1. Input 4 marks and write them to "Marks.txt", then close it
+// 2. Reopen "Marks.txt" FOR READ and "Passed.txt" FOR WRITE
+// 3. Loop WHILE NOT EOF("Marks.txt") DO, copy marks >= 50 to "Passed.txt", close both, and output count
+
+`,
+    referenceSolution: `DECLARE Mark : INTEGER
+DECLARE i : INTEGER
+DECLARE PassCount : INTEGER
+
+OPENFILE "Marks.txt" FOR WRITE
+FOR i <- 1 TO 4
+  INPUT Mark
+  WRITEFILE "Marks.txt", Mark
+NEXT i
+CLOSEFILE "Marks.txt"
+
+PassCount <- 0
+OPENFILE "Marks.txt" FOR READ
+OPENFILE "Passed.txt" FOR WRITE
+WHILE NOT EOF("Marks.txt") DO
+  READFILE "Marks.txt", Mark
+  IF Mark >= 50
+    THEN
+      WRITEFILE "Passed.txt", Mark
+      PassCount <- PassCount + 1
+  ENDIF
+ENDWHILE
+CLOSEFILE "Marks.txt"
+CLOSEFILE "Passed.txt"
+
+OUTPUT PassCount`,
+    testCases: [
+      { name: 'Mixed pass and fail marks', category: 'Normal', inputs: ['72', '38', '65', '49'], expectedOutput: ['2'] },
+      { name: 'Boundary pass mark (50)', category: 'Boundary', inputs: ['50', '49', '50', '51'], expectedOutput: ['3'] },
+      { name: 'All passing (100%)', category: 'Boundary', inputs: ['80', '90', '55', '100'], expectedOutput: ['4'] },
+      { name: 'Zero passing marks', category: 'Erroneous', inputs: ['0', '12', '35', '49'], expectedOutput: ['0'] },
     ],
   },
 ];
