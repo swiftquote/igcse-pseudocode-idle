@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, ChevronDown, ChevronRight, Lightbulb, ShieldAlert } from 'lucide-react';
 import BriefPane, { listItemClass } from './BriefPane.jsx';
+import QuestionBrief from './QuestionBrief.jsx';
 import RequirementBadge from './RequirementBadge.jsx';
 import { markTone } from './marks.js';
 
@@ -12,6 +13,8 @@ export default function FifteenMarkerSidebar({
   examMode,
   liveReport,
   onLoadModelSolution,
+  tickedRequirements,
+  onToggleRequirement,
   compact,
 }) {
   const [showModel, setShowModel] = useState(false);
@@ -118,9 +121,11 @@ export default function FifteenMarkerSidebar({
         </h2>
       </header>
 
-      <p className="whitespace-pre-line text-sm leading-relaxed text-fg/90">
-        {activeQ.scenarioBrief}
-      </p>
+      <QuestionBrief
+        text={activeQ.scenarioBrief}
+        ticked={tickedRequirements}
+        onToggle={onToggleRequirement}
+      />
 
       {!examMode && briefMode === 'scaffold' && activeQ.scaffoldHints && (
         <section className="overflow-hidden rounded-lg border border-amber-400/30 bg-amber-400/5">

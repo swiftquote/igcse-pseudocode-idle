@@ -12,6 +12,7 @@ function emptyProgress(username) {
     fifteenMarkerScores: {},
     drafts: {},
     fifteenDrafts: {},
+    fifteenTicks: {},
     scratchpadCode: null,
     activeChallengeId: null,
     activeFifteenId: null,
@@ -65,6 +66,8 @@ function readUserRecord(username) {
         parsed.fifteenDrafts && typeof parsed.fifteenDrafts === 'object'
           ? parsed.fifteenDrafts
           : {},
+      fifteenTicks:
+        parsed.fifteenTicks && typeof parsed.fifteenTicks === 'object' ? parsed.fifteenTicks : {},
     };
   } catch {
     return emptyProgress(clean);
@@ -175,6 +178,17 @@ export async function saveFifteenMarkerScore(username, questionId, scoreRecord) 
         updatedAt: scoreRecord.updatedAt || new Date().toISOString(),
       },
     },
+  });
+}
+
+/**
+ * Saves which requirement bullets the signed-in user has ticked off for a 15-Marker question.
+ */
+export async function saveFifteenMarkerTicks(username, questionId, ticked) {
+  const current = readUserRecord(username);
+  return writeUserRecord(username, {
+    ...current,
+    fifteenTicks: { ...current.fifteenTicks, [questionId]: ticked },
   });
 }
 

@@ -29,6 +29,7 @@ import {
   saveDraftsAndSelection,
   saveChallengeComplete,
   saveFifteenMarkerScore,
+  saveFifteenMarkerTicks,
   resetUserProgress,
   subscribeAllStudents,
 } from './services/progressStore.js';
@@ -69,6 +70,7 @@ export default function App() {
   const [drafts, setDrafts] = useState({});
   const [fifteenDrafts, setFifteenDrafts] = useState({});
   const [fifteenScores, setFifteenScores] = useState({});
+  const [fifteenTicks, setFifteenTicks] = useState({});
   const [storeStudents, setStoreStudents] = useState([]);
   const [importedStudents, setImportedStudents] = useState(
     () => uiPrefs?.importedStudents ?? []
@@ -136,6 +138,7 @@ export default function App() {
       setFifteenScores(rec.fifteenMarkerScores ?? {});
       setDrafts(rec.drafts ?? {});
       setFifteenDrafts(rec.fifteenDrafts ?? {});
+      setFifteenTicks(rec.fifteenTicks ?? {});
       setScratchpadCode(rec.scratchpadCode ?? SCRATCHPAD_DEFAULT_CODE);
       setActiveChallengeId(rec.activeChallengeId || CHALLENGES[0].id);
       setActiveFifteenId(rec.activeFifteenId || FIFTEEN_MARKERS[0].id);
@@ -504,6 +507,18 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const tickedRequirements = fifteenTicks[activeFifteen.id] ?? [];
+
+  const handleToggleRequirement = (index) => {
+    const ticked = tickedRequirements.includes(index)
+      ? tickedRequirements.filter((i) => i !== index)
+      : [...tickedRequirements, index];
+    setFifteenTicks((prev) => ({ ...prev, [activeFifteen.id]: ticked }));
+    if (currentUser?.username) {
+      saveFifteenMarkerTicks(currentUser.username, activeFifteen.id, ticked);
+    }
+  };
+
   const handleResetProgress = () => {
     if (currentUser?.username) {
       resetUserProgress(currentUser.username);
@@ -512,6 +527,7 @@ export default function App() {
     setDrafts({});
     setFifteenDrafts({});
     setFifteenScores({});
+    setFifteenTicks({});
     if (isTeacher) {
       setImportedStudents([]);
     }
@@ -619,6 +635,8 @@ export default function App() {
                 scoresById={fifteenScores}
                 examMode={examMode}
                 liveReport={fifteenReport}
+                tickedRequirements={tickedRequirements}
+                onToggleRequirement={handleToggleRequirement}
                 onLoadModelSolution={(modelCode) => {
                   handleCodeChange(modelCode);
                   if (layout === 'single') setPane('code');
