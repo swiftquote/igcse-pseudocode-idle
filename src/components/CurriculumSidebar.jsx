@@ -383,7 +383,9 @@ export default function CurriculumSidebar({
 
           {effectiveTab === 'task' && (
             <>
-              <p className="text-sm leading-relaxed text-fg/90">{activeChallenge.scenario}</p>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-fg/90">
+                {activeChallenge.scenario}
+              </p>
 
               <dl className="card divide-y divide-line text-sm">
                 <div className="p-3">

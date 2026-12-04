@@ -26,8 +26,18 @@ const RAW_CHALLENGES = [
     tier: 'Tier 1: Fundamentals',
     title: 'Variables & Arithmetic',
     topic: '8.1.1 – 8.1.3 Sequence, Input & Output',
-    scenario:
-      'Write a program that asks for the length and width of a rectangle (both REAL numbers), calculates its Area and Perimeter, and outputs both values.',
+    scenario: `Write a program that:
+1. Asks the user to input the length and then the width of a rectangle (both REAL).
+2. Calculates the area and the perimeter of the rectangle.
+3. Outputs the area on line 1 and the perimeter on line 2 (numbers only).
+
+Example
+Input:
+5
+3
+Output:
+15
+16`,
     ioFormat: {
       input: 'Line 1: Length (REAL)\nLine 2: Width (REAL)',
       output: 'Line 1: Area\nLine 2: Perimeter',
@@ -85,8 +95,17 @@ OUTPUT Perimeter`,
     tier: 'Tier 1: Fundamentals',
     title: 'DIV & MOD Time Converter',
     topic: '8.1.4(f) Integer Division & Remainder',
-    scenario:
-      'Given a total number of minutes (INTEGER), convert it into whole hours and remaining minutes using DIV and MOD. Output the hours on the first line and the remaining minutes on the second line.',
+    scenario: `Write a program that:
+1. Asks the user to input a total number of minutes (INTEGER).
+2. Uses DIV and MOD to convert the total into whole hours and remaining minutes.
+3. Outputs the hours on line 1 and the remaining minutes on line 2 (numbers only).
+
+Example
+Input:
+135
+Output:
+2
+15`,
     ioFormat: {
       input: 'Line 1: TotalMinutes (INTEGER)',
       output: 'Line 1: Hours (INTEGER)\nLine 2: RemainingMinutes (INTEGER)',
@@ -139,8 +158,18 @@ OUTPUT Mins`,
     tier: 'Tier 1: Fundamentals',
     title: 'Circle Area & Circumference',
     topic: '8.1.1 & 8.1.7 CONSTANT, Power (^) & ROUND',
-    scenario:
-      'Declare CONSTANT Pi <- 3.142. Input the Radius of a circle (REAL). Calculate the Area (Pi * Radius ^ 2) and Circumference (2 * Pi * Radius), and output both rounded to 2 decimal places using ROUND().',
+    scenario: `Write a program that:
+1. Asks the user to input the radius of a circle (REAL).
+2. Calculates the area and the circumference of the circle, using the constant Pi and the ^ operator.
+3. Uses ROUND() to round both answers to 2 decimal places.
+4. Outputs the area on line 1 and the circumference on line 2 (numbers only).
+
+Example
+Input:
+5
+Output:
+78.55
+31.42`,
     ioFormat: {
       input: 'Line 1: Radius (REAL)',
       output: 'Line 1: Area (rounded to 2 d.p.)\nLine 2: Circumference (rounded to 2 d.p.)',
@@ -196,8 +225,23 @@ OUTPUT ROUND(Circumference, 2)`,
     tier: 'Tier 1: Fundamentals',
     title: 'Celsius to Fahrenheit',
     topic: '8.1.4(f) Operator Precedence & REAL Arithmetic',
-    scenario:
-      'Input a temperature in Celsius (REAL). Convert it to Fahrenheit using the formula F = (C * 9 / 5) + 32, and output the result rounded to 1 decimal place using ROUND().',
+    scenario: `Write a program that:
+1. Asks the user to input a temperature in degrees Celsius (REAL).
+2. Converts the temperature to degrees Fahrenheit.
+3. Uses ROUND() to round the answer to 1 decimal place.
+4. Outputs the Fahrenheit temperature (number only).
+
+Example 1
+Input:
+0
+Output:
+32
+
+Example 2
+Input:
+100
+Output:
+212`,
     ioFormat: {
       input: 'Line 1: Celsius (REAL)',
       output: 'Line 1: Fahrenheit (rounded to 1 d.p.)',
@@ -245,8 +289,19 @@ OUTPUT ROUND(Fahrenheit, 1)`,
     tier: 'Tier 1: Fundamentals',
     title: 'Sweet Bag Packer',
     topic: '8.1.1 & 8.1.4(f) Constants with DIV & MOD',
-    scenario:
-      'A shop packs sweets into bags of 8 (declare CONSTANT BagSize <- 8) and sells each full bag for $1.50 (CONSTANT BagPrice <- 1.50). Input TotalSweets (INTEGER). Output: (1) number of full bags, (2) leftover sweets, and (3) total revenue from full bags rounded to 2 d.p.',
+    scenario: `Write a program that:
+1. Asks the user to input the total number of sweets a shop has to pack (INTEGER).
+2. Uses DIV and MOD with the constant BagSize (sweets in one full bag) to find the number of full bags and the number of sweets left over.
+3. Calculates the money made from selling the full bags, using the constant BagPrice (price of one full bag), and rounds it to 2 decimal places.
+4. Outputs the full bags on line 1, the leftover sweets on line 2 and the money made on line 3 (numbers only).
+
+Example
+Input:
+27
+Output:
+3
+3
+4.5`,
     ioFormat: {
       input: 'Line 1: TotalSweets (INTEGER)',
       output: 'Line 1: FullBags (INTEGER)\nLine 2: Leftover (INTEGER)\nLine 3: Revenue (REAL, 2 d.p.)',
@@ -315,8 +370,16 @@ OUTPUT ROUND(Revenue, 2)`,
     tier: 'Tier 2: Selection',
     title: 'Grade Boundary Classifier',
     topic: '8.1.4(b) IF...THEN...ELSE & Range Validation',
-    scenario:
-      'Input an exam mark (INTEGER). First validate that it is between 0 and 100 inclusive; if not, output "Invalid". Otherwise output the grade: 80–100 -> "A", 60–79 -> "B", 40–59 -> "C", 0–39 -> "Fail".',
+    scenario: `Write a program that:
+1. Asks the user to input an exam mark (INTEGER).
+2. Uses IF statements, with OR, to check whether the mark is outside the range 0 to 100. If it is, outputs "Invalid" and no grade.
+3. Otherwise, outputs only the grade: "A" for 80 to 100, "B" for 60 to 79, "C" for 40 to 59 or "Fail" for 0 to 39.
+
+Example
+Input:
+72
+Output:
+B`,
     ioFormat: {
       input: 'Line 1: Mark (INTEGER)',
       output: 'Line 1: "A", "B", "C", "Fail", or "Invalid"',
@@ -387,8 +450,16 @@ ENDIF`,
     tier: 'Tier 2: Selection',
     title: 'Vending Machine Selector',
     topic: '8.1.4(b) Multi-way CASE OF Selection',
-    scenario:
-      'Input a single item code (CHAR: \'A\', \'B\', \'C\', or \'D\'). Use a CASE OF statement to output the item name: \'A\' -> "Water", \'B\' -> "Juice", \'C\' -> "Apple", \'D\' -> "Crisps". For any other character, output "Invalid Code" using OTHERWISE.',
+    scenario: `Write a program that:
+1. Asks the user to input an item code (CHAR).
+2. Uses a CASE OF statement to output only the item name: "Water" for 'A', "Juice" for 'B', "Apple" for 'C' or "Crisps" for 'D'.
+3. Outputs "Invalid Code" if any other character is entered.
+
+Example
+Input:
+C
+Output:
+Apple`,
     ioFormat: {
       input: 'Line 1: Code (CHAR)',
       output: 'Line 1: Item name or "Invalid Code"',
@@ -443,8 +514,18 @@ ENDCASE`,
     tier: 'Tier 2: Selection',
     title: 'Cinema Ticket Pricing',
     topic: '8.1.4(b)(f) BOOLEAN Logic & Compound Conditions',
-    scenario:
-      'Input a visitor\'s Age (INTEGER) and IsMember (BOOLEAN: TRUE or FALSE). Standard ticket price is 10, but visitors aged under 12 OR aged 65 and over pay a concession price of 5. If IsMember is TRUE, apply a discount of 2 to the ticket price. Output the final integer Price.',
+    scenario: `Write a program that:
+1. Asks the user to input their age (INTEGER) and then whether they are a member (BOOLEAN: TRUE or FALSE).
+2. Uses IF and OR to set the ticket price: 5 for anyone under 12 or aged 65 and over, and 10 for everyone else.
+3. Takes 2 off the ticket price if the user is a member.
+4. Outputs the final price (number only).
+
+Example
+Input:
+8
+TRUE
+Output:
+3`,
     ioFormat: {
       input: 'Line 1: Age (INTEGER)\nLine 2: IsMember (BOOLEAN)',
       output: 'Line 1: Final Price (INTEGER)',
@@ -514,8 +595,28 @@ OUTPUT Price`,
     tier: 'Tier 2: Selection',
     title: 'Leap Year Checker',
     topic: '8.1.4(f) Precedence of AND, OR & MOD',
-    scenario:
-      'Input a Year (INTEGER). A year is a leap year if it is divisible by 400, OR if it is divisible by 4 AND NOT divisible by 100. Output "Leap Year" or "Not Leap Year".',
+    scenario: `Write a program that:
+1. Asks the user to input a year (INTEGER).
+2. Uses MOD, AND and OR to decide whether it is a leap year. Remember that century years (such as 1900 and 2000) follow a special rule.
+3. Outputs exactly "Leap Year" or "Not Leap Year".
+
+Example 1
+Input:
+2024
+Output:
+Leap Year
+
+Example 2
+Input:
+1900
+Output:
+Not Leap Year
+
+Example 3
+Input:
+2000
+Output:
+Leap Year`,
     ioFormat: {
       input: 'Line 1: Year (INTEGER)',
       output: 'Line 1: "Leap Year" or "Not Leap Year"',
@@ -567,8 +668,16 @@ ENDIF`,
     tier: 'Tier 2: Selection',
     title: 'Day of Week Classifier',
     topic: '8.1.4(b) CASE OF with Value Ranges',
-    scenario:
-      'Input a day number DayNum (INTEGER, where 1 = Monday and 7 = Sunday). Use a CASE OF statement to output "Weekday" for 1 to 5, "Weekend" for 6 to 7, and "Invalid Day" for any other number.',
+    scenario: `Write a program that:
+1. Asks the user to input a day number (INTEGER), where 1 is Monday and 7 is Sunday.
+2. Uses a CASE OF statement to output exactly "Weekday" for Monday to Friday or "Weekend" for Saturday and Sunday.
+3. Outputs "Invalid Day" if any other number is entered.
+
+Example
+Input:
+6
+Output:
+Weekend`,
     ioFormat: {
       input: 'Line 1: DayNum (INTEGER)',
       output: 'Line 1: "Weekday", "Weekend", or "Invalid Day"',
@@ -623,8 +732,21 @@ ENDCASE`,
     tier: 'Tier 3: Iteration',
     title: 'Times Table & Running Total',
     topic: '8.1.4(c)(d) Count-Controlled FOR Loop',
-    scenario:
-      'Input an integer N. Using a FOR loop from 1 to 5, output the first 5 multiples of N (one per line: N*1, N*2, ..., N*5), and finally output the running Total of those 5 values on line 6.',
+    scenario: `Write a program that:
+1. Asks the user to input a whole number (INTEGER).
+2. Uses a FOR loop to output the first 5 multiples of that number, one per line (numbers only).
+3. Adds up the 5 multiples and outputs their total on line 6 (number only).
+
+Example
+Input:
+3
+Output:
+3
+6
+9
+12
+15
+45`,
     ioFormat: {
       input: 'Line 1: N (INTEGER)',
       output: 'Lines 1–5: Multiples N*1 through N*5\nLine 6: Total sum of the 5 multiples',
@@ -684,8 +806,20 @@ OUTPUT Total`,
     tier: 'Tier 3: Iteration',
     title: 'Rocket Countdown (STEP -1)',
     topic: '8.1.4(c) FOR Loop with Negative STEP',
-    scenario:
-      'Input a starting integer StartNum. If StartNum < 1, output "Invalid". Otherwise, use a FOR loop with STEP -1 to count down from StartNum to 1 (outputting each number on its own line), followed by "Lift Off!" on the final line.',
+    scenario: `Write a program that:
+1. Asks the user to input a starting number (INTEGER).
+2. Uses IF to check the starting number. If it is less than 1, outputs only "Invalid".
+3. Otherwise, uses a FOR loop with STEP to count down from the starting number to 1, outputting each number on its own line (numbers only).
+4. Outputs "Lift Off!" on the final line of the countdown.
+
+Example
+Input:
+3
+Output:
+3
+2
+1
+Lift Off!`,
     ioFormat: {
       input: 'Line 1: StartNum (INTEGER)',
       output: 'StartNum down to 1 (one per line), then "Lift Off!" — or "Invalid"',
@@ -740,8 +874,18 @@ ENDIF`,
     tier: 'Tier 3: Iteration',
     title: 'PIN Validator (Max 3 Attempts)',
     topic: '8.1.4(c) Post-Condition REPEAT...UNTIL',
-    scenario:
-      'The secret PIN is 1234 (declare as a CONSTANT). Repeatedly input a PIN attempt using a REPEAT...UNTIL loop until either the PIN is correct OR 3 attempts have been used. Output "Access Granted" if correct, otherwise output "Account Locked".',
+    scenario: `Write a program that:
+1. Uses a REPEAT...UNTIL loop to ask the user to input a PIN (INTEGER) until it matches the constant SecretPIN or 3 attempts have been used.
+2. Outputs exactly "Access Granted" if the correct PIN was entered.
+3. Outputs exactly "Account Locked" if all 3 attempts were wrong.
+
+Example
+Input:
+1111
+2222
+1234
+Output:
+Access Granted`,
     ioFormat: {
       input: '1 to 3 lines of INTEGER PIN attempts',
       output: 'Line 1: "Access Granted" or "Account Locked"',
@@ -803,8 +947,19 @@ ENDIF`,
     tier: 'Tier 3: Iteration',
     title: 'Range-Validated Input Loop',
     topic: '7.5 & 8.1.4(c) Input Validation with REPEAT...UNTIL',
-    scenario:
-      'Repeatedly input an exam percentage Score (INTEGER) using a REPEAT...UNTIL loop until Score is between 0 and 100 inclusive. Count how many invalid entries were rejected. Output the accepted Score on line 1 and the Rejected count on line 2.',
+    scenario: `Write a program that:
+1. Uses a REPEAT...UNTIL loop, with AND, to ask the user to input a score (INTEGER) until it is between 0 and 100 inclusive.
+2. Counts how many invalid scores were rejected.
+3. Outputs the accepted score on line 1 and the number of rejected scores on line 2 (numbers only).
+
+Example
+Input:
+-5
+150
+88
+Output:
+88
+2`,
     ioFormat: {
       input: 'One or more INTEGERs until a value in 0..100 is entered',
       output: 'Line 1: Accepted Score\nLine 2: Number of rejected entries',
@@ -865,8 +1020,19 @@ OUTPUT Rejected`,
     tier: 'Tier 3: Iteration',
     title: 'Sentinel Average Calculator',
     topic: '8.1.4(c) Pre-Condition WHILE...DO...ENDWHILE',
-    scenario:
-      'Read positive integers until the sentinel value -1 is entered. Do NOT include -1 in the total or count. If at least one number was entered, output the average rounded to 1 decimal place using ROUND(Avg, 1). If -1 is entered immediately, output "No Data".',
+    scenario: `Write a program that:
+1. Uses a WHILE loop to ask the user to input positive whole numbers (INTEGER) until -1 is entered.
+2. Calculates the average of the numbers entered, without including the -1.
+3. Uses ROUND() to round the average to 1 decimal place, then outputs it (number only).
+4. Outputs only "No Data" if -1 is the first number entered.
+
+Example
+Input:
+5
+6
+-1
+Output:
+5.5`,
     ioFormat: {
       input: 'Sequence of INTEGERs terminated by -1',
       output: 'Line 1: Average rounded to 1 d.p., or "No Data"',
@@ -938,8 +1104,19 @@ ENDIF`,
     tier: 'Tier 3: Iteration',
     title: 'Doubling Savings Goal',
     topic: '8.1.4(c)(d) Pre-Condition WHILE Growth Loop',
-    scenario:
-      'Input a starting Balance (REAL, > 0) and a Target (REAL). Each year, Balance doubles (Balance <- Balance * 2). Using a WHILE loop, find how many full Years it takes until Balance >= Target. Output Years on line 1 and the final Balance (rounded to 2 d.p.) on line 2.',
+    scenario: `Write a program that:
+1. Asks the user to input a starting balance and then a target balance (both REAL).
+2. Uses a WHILE loop to count how many years it takes to reach or pass the target, if the balance doubles every year.
+3. Uses ROUND() to round the final balance to 2 decimal places.
+4. Outputs the number of years on line 1 and the final balance on line 2 (numbers only).
+
+Example
+Input:
+100
+500
+Output:
+3
+800`,
     ioFormat: {
       input: 'Line 1: Balance (REAL)\nLine 2: Target (REAL)',
       output: 'Line 1: Years (INTEGER)\nLine 2: Final Balance (REAL, 2 d.p.)',
@@ -1007,8 +1184,19 @@ OUTPUT ROUND(Balance, 2)`,
     tier: 'Tier 4: Strings & Arrays',
     title: 'Username Generator',
     topic: '8.1.4(e) String Manipulation (1-Based SUBSTRING)',
-    scenario:
-      'Input a FirstName and LastName (both STRING). Generate a school username consisting of: the first letter of FirstName in UPPERCASE + the first 3 letters of LastName in lowercase, followed on the next line by the total LENGTH of the username.',
+    scenario: `Write a program that:
+1. Asks the user to input their first name and then their last name (both STRING).
+2. Uses SUBSTRING(), UCASE() and LCASE() to create a username: the first letter of the first name in upper case, followed by the first 3 letters of the last name in lower case.
+3. Outputs the username on line 1.
+4. Uses LENGTH() to output the number of characters in the username on line 2 (number only).
+
+Example
+Input:
+Alice
+Smith
+Output:
+Asmi
+4`,
     ioFormat: {
       input: 'Line 1: FirstName (STRING)\nLine 2: LastName (STRING)',
       output: 'Line 1: Username (e.g., "Asmi")\nLine 2: Length of Username (INTEGER)',
@@ -1062,8 +1250,22 @@ OUTPUT LENGTH(Username)`,
     tier: 'Tier 4: Strings & Arrays',
     title: '1D Array & Linear Search',
     topic: '8.2 & 7.4 1-Based Array Linear Search',
-    scenario:
-      'Declare a 1-based array Names : ARRAY[1:5] OF STRING. Input 5 student names into indices 1 to 5, then input a Target name. Perform a linear search and output the 1-based index where Target is found, or "Not Found" if it is not in the array.',
+    scenario: `Write a program that:
+1. Asks the user to input 5 names (STRING) and stores them in the array Names.
+2. Asks the user to input the name to search for (STRING).
+3. Uses a FOR loop to carry out a linear search of the array for that name.
+4. Outputs the position of the name in the array, from 1 to 5 (number only), or exactly "Not Found" if it is not there.
+
+Example
+Input:
+Ali
+Bea
+Chen
+Dan
+Eva
+Chen
+Output:
+3`,
     ioFormat: {
       input: 'Lines 1–5: 5 student names\nLine 6: Target name to search',
       output: 'Line 1: 1-based index (1–5) or "Not Found"',
@@ -1136,8 +1338,23 @@ ENDIF`,
     tier: 'Tier 4: Strings & Arrays',
     title: '1D Array Min, Max & Average',
     topic: '7.4 Standard Methods of Solution',
-    scenario:
-      'Declare Scores : ARRAY[1:5] OF INTEGER. Input 5 integer scores into the array, then find and output: (1) Highest score, (2) Lowest score, and (3) Average rounded to 1 decimal place using ROUND().',
+    scenario: `Write a program that:
+1. Asks the user to input 5 scores (INTEGER) and stores them in the array Scores.
+2. Finds the highest score, the lowest score and the average score.
+3. Uses ROUND() to round the average to 1 decimal place.
+4. Outputs the highest on line 1, the lowest on line 2 and the average on line 3 (numbers only).
+
+Example
+Input:
+10
+9
+8
+7
+5
+Output:
+10
+5
+7.8`,
     ioFormat: {
       input: 'Lines 1–5: 5 INTEGER scores',
       output: 'Line 1: Highest\nLine 2: Lowest\nLine 3: Average (1 d.p.)',
@@ -1216,8 +1433,17 @@ OUTPUT ROUND(Total / 5, 1)`,
     tier: 'Tier 5: Advanced',
     title: '2D Array Grid Counter',
     topic: '8.2 Two-Dimensional Arrays & Nested Loops',
-    scenario:
-      'Declare Grid : ARRAY[1:4, 1:4] OF CHAR. Initialize every cell to \'.\', then place \'X\' on the main diagonal (Grid[1,1], Grid[2,2], Grid[3,3], Grid[4,4]). Next, input a single Target character (CHAR), count how many times Target appears in the 4x4 grid using nested FOR loops, and output the count.',
+    scenario: `Write a program that:
+1. Fills the 4 by 4 array Grid with the character '.' and then places an 'X' in each cell on the diagonal from top left to bottom right.
+2. Asks the user to input a character to search for (CHAR).
+3. Uses nested FOR loops to count how many times that character appears in the grid. Upper and lower case letters are different.
+4. Outputs the count (number only).
+
+Example
+Input:
+X
+Output:
+4`,
     ioFormat: {
       input: 'Line 1: Target (CHAR)',
       output: 'Line 1: Count of occurrences (INTEGER)',
@@ -1290,8 +1516,19 @@ OUTPUT Count`,
     tier: 'Tier 5: Advanced',
     title: 'User-Defined Function (IsEven)',
     topic: '8.1.6 Defining & Calling Functions',
-    scenario:
-      'Define FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN that returns TRUE if Num is even and FALSE otherwise. Then input an integer Limit (INTEGER), loop from 1 to Limit, and output every number i for which IsEven(i) is TRUE (if Limit < 2, output "None").',
+    scenario: `Write a function and program that:
+1. Defines a function IsEven that takes a whole number (INTEGER) and returns TRUE if it is even or FALSE if it is odd.
+2. Asks the user to input a limit (INTEGER).
+3. Uses a FOR loop and the function IsEven to output every even number from 1 up to and including the limit, one per line (numbers only).
+4. Outputs only "None" if there are no even numbers to output.
+
+Example
+Input:
+6
+Output:
+2
+4
+6`,
     ioFormat: {
       input: 'Line 1: Limit (INTEGER)',
       output: 'All even integers from 1 to Limit (one per line), or "None"',
@@ -1362,8 +1599,23 @@ ENDIF`,
     tier: 'Tier 5: Advanced',
     title: 'Procedures & CALL',
     topic: '8.1.6 Defining & Calling Procedures',
-    scenario:
-      'Define PROCEDURE DisplayLine(Item : STRING, Qty : INTEGER, UnitPrice : REAL) that calculates Qty * UnitPrice, rounds the total to 2 decimal places using ROUND(), and outputs "<Item>: <Total>" (for example, "Pen: 4.5"). In the main program, input two items (Item1, Qty1, Price1 and Item2, Qty2, Price2) and invoke the procedure twice using CALL DisplayLine(...).',
+    scenario: `Write a procedure and program that:
+1. Defines a procedure DisplayLine that takes an item name (STRING), a quantity (INTEGER) and the price of one item (REAL).
+2. Inside the procedure, calculates the total cost, uses ROUND() to round it to 2 decimal places, and outputs the item name, a colon, a space and the total cost on one line.
+3. Asks the user to input the name, quantity and price of the first item, and then the same for the second item.
+4. After all 6 inputs, uses CALL to run DisplayLine once for each item.
+
+Example
+Input:
+Pen
+3
+1.5
+Book
+2
+4.25
+Output:
+Pen: 4.5
+Book: 8.5`,
     ioFormat: {
       input: 'Lines 1–3: Item1 (STRING), Qty1 (INTEGER), Price1 (REAL)\nLines 4–6: Item2 (STRING), Qty2 (INTEGER), Price2 (REAL)',
       output: 'Line 1: <Item1>: <Total1>\nLine 2: <Item2>: <Total2>',
@@ -1433,8 +1685,20 @@ CALL DisplayLine(Item2, Qty2, Price2)`,
     tier: 'Tier 5: Advanced',
     title: 'Length & Presence Validation',
     topic: '7.5 Validation Checks',
-    scenario:
-      'Repeatedly input Password (STRING) using a REPEAT...UNTIL loop until it is non-empty (Password <> "") AND at least 8 characters long (LENGTH(Password) >= 8). Inside the loop, output "Missing" if empty, or "Too Short" if LENGTH(Password) < 8, and count each rejected attempt. Once valid, output "Accepted" on the next line and the rejected count on the final line.',
+    scenario: `Write a program that:
+1. Uses a REPEAT...UNTIL loop to input a password (STRING) until it is at least 8 characters long. Do not output a message asking for the password.
+2. After each rejected password, outputs exactly "Missing" if nothing was entered or "Too Short" if it has fewer than 8 characters. Use LENGTH() to check this.
+3. Counts how many passwords were rejected.
+4. Outputs "Accepted" once the password is valid, then the number of rejected passwords on the next line (number only).
+
+Example
+Input:
+1234567
+12345678
+Output:
+Too Short
+Accepted
+1`,
     ioFormat: {
       input: 'One or more STRING password attempts until valid (length >= 8)',
       output: 'Any "Missing" / "Too Short" rejection messages, then "Accepted", then Rejected count (INTEGER)',
@@ -1502,8 +1766,25 @@ OUTPUT Rejected`,
     tier: 'Tier 5: Advanced',
     title: 'Optimised Bubble Sort',
     topic: '7.4 Standard Sorting Algorithm',
-    scenario:
-      'Declare Nums : ARRAY[1:5] OF INTEGER. Input 5 integers into Nums[1..5], sort them into ascending order using an optimised Bubble Sort with a Swapped : BOOLEAN early-exit flag, and output the 5 sorted numbers one per line.',
+    scenario: `Write a program that:
+1. Asks the user to input 5 whole numbers (INTEGER) and stores them in the array Nums.
+2. Uses a bubble sort to put the numbers in ascending order, with a FOR loop for each pass.
+3. Uses a WHILE loop to stop the sort early if a pass makes no swaps.
+4. Outputs the 5 sorted numbers, one per line (numbers only).
+
+Example
+Input:
+42
+15
+8
+23
+4
+Output:
+4
+8
+15
+23
+42`,
     ioFormat: {
       input: 'Lines 1–5: 5 INTEGER values',
       output: 'Lines 1–5: The 5 INTEGER values in ascending order',
@@ -1582,8 +1863,20 @@ NEXT i`,
     tier: 'Tier 5: Advanced',
     title: 'Sequential File Filter (EOF)',
     topic: '8.3 File Handling',
-    scenario:
-      'Input 4 integer exam marks and write each one to "Marks.txt" (using OPENFILE ... FOR WRITE, WRITEFILE, and CLOSEFILE). Then reopen "Marks.txt" FOR READ and open "Passed.txt" FOR WRITE, loop WHILE NOT EOF("Marks.txt") DO using READFILE, write every mark >= 50 to "Passed.txt" while counting how many passed, close both files, and output the total count of passing marks.',
+    scenario: `Write a program that:
+1. Asks the user to input 4 exam marks (INTEGER), writes each one to the file "Marks.txt", then closes the file.
+2. Uses a WHILE loop and EOF() to read every mark back from "Marks.txt".
+3. Writes each mark of 50 or more to the file "Passed.txt" and counts how many there are.
+4. Closes both files, then outputs the count (number only).
+
+Example
+Input:
+72
+38
+65
+49
+Output:
+2`,
     ioFormat: {
       input: 'Lines 1–4: 4 INTEGER exam marks',
       output: 'Line 1: Count of marks >= 50 (INTEGER)',
