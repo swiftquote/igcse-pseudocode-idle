@@ -634,6 +634,7 @@ export default function App() {
                 completedIds={completedIds}
                 unlockAll={unlockAll}
                 onToggleUnlockAll={() => setUnlockAll((u) => !u)}
+                isTeacher={isTeacher}
                 examMode={examMode}
                 constraintResults={testReport?.constraintResults}
                 isScratchpad={isScratchpad}
@@ -654,6 +655,16 @@ export default function App() {
               onContinue={handleContinue}
               onStop={stopSession}
               onResetCode={handleResetCode}
+              onLoadModelSolution={
+                isTeacher && !isScratchpad
+                  ? () => {
+                      const solution = isFifteenWorkspace
+                        ? activeFifteen.modelSolution
+                        : activeChallenge.referenceSolution;
+                      if (solution) handleCodeChange(solution);
+                    }
+                  : null
+              }
               examMode={examMode}
               title={activeEditorTitle}
               // The desktop console pane already shows its own submit button

@@ -189,6 +189,7 @@ export default function PseudocodeEditor({
   onContinue,
   onStop,
   onResetCode,
+  onLoadModelSolution = null,
   examMode,
   title,
   submitLabel,
@@ -334,6 +335,19 @@ export default function PseudocodeEditor({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          {onLoadModelSolution && (
+            <button
+              type="button"
+              onClick={onLoadModelSolution}
+              className="btn border-indigo-400/40 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25"
+              title="Load official Cambridge model solution into editor"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden lg:inline">Load Model Solution</span>
+              <span className="lg:hidden">Model</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {

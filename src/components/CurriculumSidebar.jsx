@@ -184,6 +184,7 @@ export default function CurriculumSidebar({
   completedIds,
   unlockAll,
   onToggleUnlockAll,
+  isTeacher = false,
   examMode,
   constraintResults,
   isScratchpad,
@@ -211,9 +212,9 @@ export default function CurriculumSidebar({
   // Automatically fall back to Task if Exam Mode hides the Hints tab
   const effectiveTab = examMode && detailTab === 'hints' ? 'task' : detailTab;
 
-  // Challenge 1 is always unlocked; Challenge N unlocks when N-1 is completed (or unlockAll is enabled)
+  // Challenge 1 is always unlocked; Teacher Mode unlocks all 25 automatically
   const isUnlocked = (idx) => {
-    if (unlockAll || idx === 0) return true;
+    if (isTeacher || unlockAll || idx === 0) return true;
     const prevId = challenges[idx - 1].id;
     return completedIds.includes(prevId) || completedIds.includes(challenges[idx].id);
   };
@@ -270,16 +271,24 @@ export default function CurriculumSidebar({
 
   const footer = (
     <div className="flex shrink-0 items-center justify-between border-t border-line px-4 py-1 text-sm text-faint">
-      <span>{unlockAll ? `All ${totalCount} unlocked` : 'Unlocks in order'}</span>
-      <button
-        type="button"
-        onClick={onToggleUnlockAll}
-        className="btn btn-quiet -mr-3"
-        title="Unlock every challenge for classroom demos or revision"
-      >
-        {unlockAll ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-        {unlockAll ? 'Lock in order' : 'Unlock all'}
-      </button>
+      <span>
+        {isTeacher
+          ? `All ${totalCount} unlocked (Teacher)`
+          : unlockAll
+          ? `All ${totalCount} unlocked`
+          : 'Unlocks in order'}
+      </span>
+      {!isTeacher && (
+        <button
+          type="button"
+          onClick={onToggleUnlockAll}
+          className="btn btn-quiet -mr-3"
+          title="Unlock every challenge for classroom demos or revision"
+        >
+          {unlockAll ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+          {unlockAll ? 'Lock in order' : 'Unlock all'}
+        </button>
+      )}
     </div>
   );
 
