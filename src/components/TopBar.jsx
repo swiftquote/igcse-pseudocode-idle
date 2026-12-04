@@ -1,24 +1,44 @@
 import React, { useState } from 'react';
-import { Terminal, ShieldAlert, ShieldCheck, Download, RotateCcw, MoreHorizontal } from 'lucide-react';
+import {
+  Terminal,
+  ShieldAlert,
+  ShieldCheck,
+  Download,
+  RotateCcw,
+  MoreHorizontal,
+  LogOut,
+  UserRound,
+  ArrowLeftRight,
+} from 'lucide-react';
 
-const tabs = (core, fifteen) => [
-  { id: 'core', short: 'Challenges', long: 'Challenges', count: `${core.done}/${core.total}` },
-  {
-    id: 'fifteen',
-    short: '15-Marker Lab',
-    long: `15-Marker Past Paper Lab (${fifteen.total})`,
-    count: `${fifteen.done}/${fifteen.total}`,
-  },
-  { id: 'scratchpad', short: 'Scratchpad', long: 'Scratchpad' },
-  { id: 'leaderboard', short: 'Leaderboard', long: 'Live Leaderboard' },
-  { id: 'dashboard', short: 'Dashboard', long: 'Teacher Dashboard' },
-];
+const tabs = (core, fifteen, isTeacher) => {
+  const base = [
+    { id: 'core', short: 'Challenges', long: 'Challenges', count: `${core.done}/${core.total}` },
+    {
+      id: 'fifteen',
+      short: '15-Marker Lab',
+      long: `15-Marker Past Paper Lab (${fifteen.total})`,
+      count: `${fifteen.done}/${fifteen.total}`,
+    },
+    { id: 'scratchpad', short: 'Scratchpad', long: 'Scratchpad' },
+  ];
+
+  if (isTeacher) {
+    base.push(
+      { id: 'leaderboard', short: 'Leaderboard', long: 'Live Leaderboard' },
+      { id: 'dashboard', short: 'Dashboard', long: 'Teacher Dashboard' }
+    );
+  }
+
+  return base;
+};
 
 export default function TopBar({
   workspace,
   onSelectWorkspace,
-  studentName,
-  onChangeStudentName,
+  currentUser,
+  onSwitchUser,
+  onLogout,
   fontSize,
   minFont,
   maxFont,
@@ -36,6 +56,8 @@ export default function TopBar({
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const isTeacher = currentUser?.role === 'teacher';
+
   const closeMenu = () => {
     setMenuOpen(false);
     setConfirmReset(false);
@@ -43,7 +65,8 @@ export default function TopBar({
 
   const items = tabs(
     { done: completedCoreCount, total: totalCoreCount },
-    { done: completedFifteenCount, total: totalFifteenCount }
+    { done: completedFifteenCount, total: totalFifteenCount },
+    isTeacher
   );
 
   return (
@@ -94,6 +117,45 @@ export default function TopBar({
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          {currentUser && (
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium ${
+                  isTeacher
+                    ? 'border-indigo-400/40 bg-indigo-500/15 text-indigo-200'
+                    : 'border-line-strong bg-raised text-fg/90'
+                }`}
+                title={isTeacher ? 'Signed in as Teacher' : `Signed in as ${currentUser.username}`}
+              >
+                <UserRound className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />
+                <span className="max-w-[10rem] truncate font-mono">{currentUser.username}</span>
+                {isTeacher && <span className="hidden text-indigo-300 @2xl:inline">• Teacher</span>}
+              </span>
+
+              {isTeacher ? (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="btn border-rose-500/30 text-rose-200 hover:bg-rose-500/15"
+                  title="Log out of Teacher session"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden @xl:inline">Log Out</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onSwitchUser}
+                  className="btn"
+                  title="Switch signed-in user"
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden @xl:inline">Switch User</span>
+                </button>
+              )}
+            </div>
+          )}
+
           <div role="group" aria-label="Text size" className="flex items-center">
             <button
               type="button"
@@ -137,7 +199,7 @@ export default function TopBar({
           <button
             type="button"
             aria-expanded={menuOpen}
-            aria-label="Student and progress menu"
+            aria-label="Progress menu"
             onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
             className="btn px-2"
           >
@@ -149,19 +211,7 @@ export default function TopBar({
       {menuOpen && (
         <>
           <div className="fixed inset-0" onClick={closeMenu} aria-hidden="true" />
-          <div
-            className="absolute right-3 top-full mt-1 w-72 space-y-1 rounded-lg border border-line-strong bg-raised p-2 shadow-xl shadow-black/40"
-          >
-            <label className="block px-2 pb-2 pt-1 text-sm text-muted">
-              Student name
-              <input
-                type="text"
-                value={studentName}
-                onChange={(e) => onChangeStudentName(e.target.value)}
-                autoComplete="off"
-                className="mt-1 h-11 w-full rounded-md border border-line-strong bg-canvas px-3 text-fg"
-              />
-            </label>
+          <div className="absolute right-3 top-full mt-1 w-64 space-y-1 rounded-lg border border-line-strong bg-raised p-2 shadow-xl shadow-black/40">
             <button
               type="button"
               onClick={() => {

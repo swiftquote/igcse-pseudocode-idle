@@ -22,8 +22,18 @@ import FifteenMarkerSidebar from './components/FifteenMarkerSidebar.jsx';
 import PseudocodeEditor from './components/PseudocodeEditor.jsx';
 import ExecutionPanel from './components/ExecutionPanel.jsx';
 import TeacherDashboard from './components/TeacherDashboard.jsx';
+import LoginModal from './components/LoginModal.jsx';
+import { loadActiveUser, clearActiveUser } from './config/teacherAuth.js';
+import {
+  loadProgress,
+  saveDraftsAndSelection,
+  saveChallengeComplete,
+  saveFifteenMarkerScore,
+  resetUserProgress,
+  subscribeAllStudents,
+} from './services/progressStore.js';
 
-const STORAGE_KEY = 'cambridge_0478_idle_v1';
+const UI_PREFS_KEY = 'cambridge_0478_ui_prefs_v1';
 
 const EMPTY_SESSION_STATE = {
   status: 'ready',
@@ -37,9 +47,9 @@ const EMPTY_SESSION_STATE = {
   error: null,
 };
 
-function loadSavedState() {
+function loadUiPrefs() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(UI_PREFS_KEY);
     if (!raw) return null;
     return JSON.parse(raw);
   } catch {
@@ -48,32 +58,30 @@ function loadSavedState() {
 }
 
 export default function App() {
-  const saved = useRef(loadSavedState()).current;
+  const uiPrefs = useRef(loadUiPrefs()).current;
 
-  const [workspace, setWorkspace] = useState(() => saved?.workspace ?? 'core'); // 'core' | 'fifteen' | 'leaderboard' | 'dashboard'
-  const [studentName, setStudentName] = useState(
-    () => saved?.studentName ?? 'Candidate 01'
-  );
-  const [completedIds, setCompletedIds] = useState(() => saved?.completedIds ?? []);
-  const [drafts, setDrafts] = useState(() => saved?.drafts ?? {});
-  const [fifteenDrafts, setFifteenDrafts] = useState(() => saved?.fifteenDrafts ?? {});
-  const [fifteenScores, setFifteenScores] = useState(() => saved?.fifteenScores ?? {});
+  const [currentUser, setCurrentUser] = useState(() => loadActiveUser());
+  const [showSwitchModal, setShowSwitchModal] = useState(false);
+  const isTeacher = currentUser?.role === 'teacher';
+
+  const [workspace, setWorkspace] = useState('core'); // 'core' | 'fifteen' | 'leaderboard' | 'dashboard'
+  const [completedIds, setCompletedIds] = useState([]);
+  const [drafts, setDrafts] = useState({});
+  const [fifteenDrafts, setFifteenDrafts] = useState({});
+  const [fifteenScores, setFifteenScores] = useState({});
+  const [storeStudents, setStoreStudents] = useState([]);
   const [importedStudents, setImportedStudents] = useState(
-    () => saved?.importedStudents ?? []
+    () => uiPrefs?.importedStudents ?? []
   );
-  const [scratchpadCode, setScratchpadCode] = useState(
-    () => saved?.scratchpadCode ?? SCRATCHPAD_DEFAULT_CODE
-  );
-  const [activeChallengeId, setActiveChallengeId] = useState(
-    () => saved?.activeChallengeId ?? CHALLENGES[0].id
-  );
-  const [activeFifteenId, setActiveFifteenId] = useState(
-    () => saved?.activeFifteenId ?? FIFTEEN_MARKERS[0].id
-  );
+  const [scratchpadCode, setScratchpadCode] = useState(SCRATCHPAD_DEFAULT_CODE);
+  const [activeChallengeId, setActiveChallengeId] = useState(CHALLENGES[0].id);
+  const [activeFifteenId, setActiveFifteenId] = useState(FIFTEEN_MARKERS[0].id);
   const [mode, setMode] = useState('challenge'); // 'challenge' | 'scratchpad'
-  const [fontSize, setFontSize] = useState(() => Math.max(MIN_FONT, saved?.fontSize ?? 14));
-  const [examMode, setExamMode] = useState(() => saved?.examMode ?? false);
-  const [unlockAll, setUnlockAll] = useState(() => saved?.unlockAll ?? false);
+  const [fontSize, setFontSize] = useState(() => Math.max(MIN_FONT, uiPrefs?.fontSize ?? 14));
+  const [examMode, setExamMode] = useState(() => uiPrefs?.examMode ?? false);
+  const [unlockAll, setUnlockAll] = useState(() => uiPrefs?.unlockAll ?? false);
+
+  const progressReadyForRef = useRef(null);
 
   const [rightTab, setRightTab] = useState('console'); // 'console' | 'trace'
   const [pane, setPane] = useState('brief'); // 'brief' | 'code' | 'console' (tablet layouts)
@@ -110,50 +118,121 @@ export default function App() {
     ? fifteenDrafts[activeFifteen.id] ?? activeFifteen.starterCode
     : drafts[activeChallenge.id] ?? activeChallenge.starterCode;
 
-  // Auto-save to localStorage
+  // Hydrate per-user progress when signed-in user changes
   useEffect(() => {
-    try {
-      const payload = {
-        workspace,
-        studentName,
-        completedIds,
-        drafts,
-        fifteenDrafts,
-        fifteenScores,
-        importedStudents,
-        scratchpadCode,
-        activeChallengeId,
-        activeFifteenId,
-        fontSize,
-        examMode,
-        unlockAll,
+    let cancelled = false;
+    const uname = currentUser?.username;
+    if (!uname) {
+      progressReadyForRef.current = null;
+      return () => {
+        cancelled = true;
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // Ignore quota errors
     }
+
+    progressReadyForRef.current = null;
+    loadProgress(uname).then((rec) => {
+      if (cancelled) return;
+      setCompletedIds(rec.completedChallenges ?? []);
+      setFifteenScores(rec.fifteenMarkerScores ?? {});
+      setDrafts(rec.drafts ?? {});
+      setFifteenDrafts(rec.fifteenDrafts ?? {});
+      setScratchpadCode(rec.scratchpadCode ?? SCRATCHPAD_DEFAULT_CODE);
+      setActiveChallengeId(rec.activeChallengeId || CHALLENGES[0].id);
+      setActiveFifteenId(rec.activeFifteenId || FIFTEEN_MARKERS[0].id);
+      progressReadyForRef.current = uname;
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser?.username]);
+
+  // Enforce strict role guard if a non-teacher ever lands on a teacher-only workspace
+  useEffect(() => {
+    if (!isTeacher && (workspace === 'leaderboard' || workspace === 'dashboard')) {
+      setWorkspace('core');
+    }
+  }, [isTeacher, workspace]);
+
+  // Subscribe to all student progress records when signed in as Teacher
+  useEffect(() => {
+    if (!isTeacher) {
+      setStoreStudents([]);
+      return undefined;
+    }
+    return subscribeAllStudents(setStoreStudents);
+  }, [isTeacher]);
+
+  // Persist per-user code drafts and active selection
+  useEffect(() => {
+    const uname = currentUser?.username;
+    if (!uname || progressReadyForRef.current !== uname) return;
+    saveDraftsAndSelection(uname, {
+      drafts,
+      fifteenDrafts,
+      scratchpadCode,
+      activeChallengeId,
+      activeFifteenId,
+    });
   }, [
-    workspace,
-    studentName,
-    completedIds,
+    currentUser?.username,
     drafts,
     fifteenDrafts,
-    fifteenScores,
-    importedStudents,
     scratchpadCode,
     activeChallengeId,
     activeFifteenId,
-    fontSize,
-    examMode,
-    unlockAll,
   ]);
+
+  // Persist device UI preferences
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        UI_PREFS_KEY,
+        JSON.stringify({
+          importedStudents,
+          fontSize,
+          examMode,
+          unlockAll,
+        })
+      );
+    } catch {
+      // Ignore quota errors
+    }
+  }, [importedStudents, fontSize, examMode, unlockAll]);
 
   const stopSession = useCallback(() => {
     sessionRef.current = null;
     setSessionState(EMPTY_SESSION_STATE);
   }, []);
 
+  const handleLogin = (user) => {
+    setCurrentUser(user);
+    setShowSwitchModal(false);
+    if (user.role !== 'teacher' && (workspace === 'leaderboard' || workspace === 'dashboard')) {
+      setWorkspace('core');
+    }
+    setMode('challenge');
+    setTestReport(null);
+    setFifteenReport(null);
+    stopSession();
+  };
+
+  const handleLogout = () => {
+    clearActiveUser();
+    progressReadyForRef.current = null;
+    setCurrentUser(null);
+    setShowSwitchModal(false);
+    setWorkspace('core');
+    setMode('challenge');
+    setTestReport(null);
+    setFifteenReport(null);
+    stopSession();
+  };
+
   const handleSelectWorkspace = (nextWs) => {
+    if (!isTeacher && (nextWs === 'leaderboard' || nextWs === 'dashboard')) {
+      return;
+    }
     const toScratchpad = nextWs === 'scratchpad';
     setWorkspace(toScratchpad ? 'core' : nextWs);
     setMode(toScratchpad ? 'scratchpad' : 'challenge');
@@ -321,6 +400,9 @@ export default function App() {
       setCompletedIds((prev) =>
         prev.includes(activeChallenge.id) ? prev : [...prev, activeChallenge.id]
       );
+      if (currentUser?.username) {
+        saveChallengeComplete(currentUser.username, activeChallenge.id);
+      }
     }
   };
 
@@ -340,24 +422,30 @@ export default function App() {
       return;
     }
 
+    const scoreRecord = {
+      ao2: report.ao2,
+      ao3: report.ao3,
+      totalMarks: report.totalMarks,
+      requirementBadges: report.requirementBadges,
+      passedAllScenarios: report.passedAllScenarios,
+      updatedAt: new Date().toISOString(),
+    };
+
     // Persist student's best mark (or latest equal/higher mark) for Teacher Dashboard & Leaderboard
     setFifteenScores((prev) => {
       const existing = prev[activeFifteen.id];
       if (!existing || report.totalMarks >= existing.totalMarks) {
         return {
           ...prev,
-          [activeFifteen.id]: {
-            ao2: report.ao2,
-            ao3: report.ao3,
-            totalMarks: report.totalMarks,
-            requirementBadges: report.requirementBadges,
-            passedAllScenarios: report.passedAllScenarios,
-            updatedAt: new Date().toISOString(),
-          },
+          [activeFifteen.id]: scoreRecord,
         };
       }
       return prev;
     });
+
+    if (currentUser?.username) {
+      saveFifteenMarkerScore(currentUser.username, activeFifteen.id, scoreRecord);
+    }
   };
 
   const handleRunSampleScenario = () => {
@@ -391,10 +479,11 @@ export default function App() {
   };
 
   const handleExportProgress = () => {
+    const activeName = currentUser?.username || 'student';
     const exportData = {
       platform: 'Cambridge IGCSE 0478/0984 Pseudocode IDLE',
       exportedAt: new Date().toISOString(),
-      studentName: studentName.trim() || 'Candidate 01',
+      studentName: activeName,
       completedCount: completedIds.length,
       totalChallenges: CHALLENGES.length,
       completedIds,
@@ -408,7 +497,7 @@ export default function App() {
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const safeName = (studentName.trim() || 'student').replace(/[^a-z0-9-_]/gi, '_');
+    const safeName = activeName.replace(/[^a-z0-9-_.]/gi, '_');
     a.href = url;
     a.download = `igcse-0478-${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
@@ -416,12 +505,16 @@ export default function App() {
   };
 
   const handleResetProgress = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    if (currentUser?.username) {
+      resetUserProgress(currentUser.username);
+    }
     setCompletedIds([]);
     setDrafts({});
     setFifteenDrafts({});
     setFifteenScores({});
-    setImportedStudents([]);
+    if (isTeacher) {
+      setImportedStudents([]);
+    }
     setScratchpadCode(SCRATCHPAD_DEFAULT_CODE);
     setActiveChallengeId(CHALLENGES[0].id);
     setActiveFifteenId(FIFTEEN_MARKERS[0].id);
@@ -452,13 +545,26 @@ export default function App() {
     ? activeFifteenIdx < FIFTEEN_MARKERS.length - 1
     : activeChallengeIdx < CHALLENGES.length - 1;
 
+  const mergedClassStudents = (() => {
+    const seen = new Set();
+    const out = [];
+    for (const s of [...storeStudents, ...importedStudents]) {
+      const key = String(s.studentName || '').toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(s);
+    }
+    return out;
+  })();
+
   return (
     <div className="app-shell flex h-[100dvh] flex-col overflow-hidden bg-canvas text-fg">
       <TopBar
         workspace={isScratchpad ? 'scratchpad' : workspace}
         onSelectWorkspace={handleSelectWorkspace}
-        studentName={studentName}
-        onChangeStudentName={setStudentName}
+        currentUser={currentUser}
+        onSwitchUser={() => setShowSwitchModal(true)}
+        onLogout={handleLogout}
         fontSize={fontSize}
         minFont={MIN_FONT}
         maxFont={MAX_FONT}
@@ -474,18 +580,18 @@ export default function App() {
         totalFifteenCount={FIFTEEN_MARKERS.length}
       />
 
-      {workspace === 'dashboard' || workspace === 'leaderboard' ? (
+      {isTeacher && (workspace === 'dashboard' || workspace === 'leaderboard') ? (
         <TeacherDashboard
           view={workspace}
           fifteenMarkers={FIFTEEN_MARKERS}
           totalCoreChallenges={CHALLENGES.length}
           currentStudent={{
-            id: 'local-student',
-            studentName: studentName.trim() || 'Candidate 01',
+            id: 'local-teacher',
+            studentName: currentUser.username,
             completedCoreCount: completedIds.length,
             fifteenScores,
           }}
-          importedStudents={importedStudents}
+          importedStudents={mergedClassStudents}
           onImportStudents={(list) => setImportedStudents((prev) => [...prev, ...list])}
           onClearImported={() => setImportedStudents([])}
           onOpenFifteenMarker={(qId) => {
@@ -581,6 +687,13 @@ export default function App() {
               onGoNextChallenge={handleGoNext}
             />
           }
+        />
+      )}
+
+      {(!currentUser || showSwitchModal) && (
+        <LoginModal
+          onLogin={handleLogin}
+          onCancel={currentUser ? () => setShowSwitchModal(false) : null}
         />
       )}
     </div>
