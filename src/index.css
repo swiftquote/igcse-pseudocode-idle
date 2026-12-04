@@ -178,14 +178,6 @@ button,
   font-variant-ligatures: none;
 }
 
-/* iOS pads textarea text by a fixed 3px, which would offset the caret from the
-   highlighted layer behind it. Only iOS supports -webkit-touch-callout. */
-@supports (-webkit-touch-callout: none) {
-  .editor-input {
-    margin-left: -3px;
-  }
-}
-
 /* ── Resizable pane divider ─────────────────────────────────────────────── */
 .pane-divider {
   position: relative;

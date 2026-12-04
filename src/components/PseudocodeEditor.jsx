@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { KEYWORDS, BUILTINS, DATA_TYPES } from '../engine/lexer.js';
-import { fitSnippet, normalizeEditorInput } from './editorInput.js';
+import { fitSnippet, measureTextareaInset, normalizeEditorInput } from './editorInput.js';
 
 const INDENT = '  ';
 
@@ -227,6 +227,20 @@ export default function PseudocodeEditor({
     syncLayers();
   }, [code, fontSize]);
 
+  // Keep the caret's line in view when the on-screen keyboard shrinks the editor.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return undefined;
+    const observer = new ResizeObserver(() => {
+      if (document.activeElement !== el) return;
+      const line = el.value.slice(0, el.selectionStart).split('\n').length;
+      const bottom = line * lineHeightPx + 24;
+      if (bottom > el.scrollTop + el.clientHeight) el.scrollTop = bottom - el.clientHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [lineHeightPx]);
+
   // Follow the debugger and errors to lines that are scrolled out of view.
   const focusLine = activeLine ?? errorLine;
   useEffect(() => {
@@ -304,6 +318,7 @@ export default function PseudocodeEditor({
     return null;
   };
 
+  const [textareaInset] = useState(measureTextareaInset);
   const typeStyle = { fontSize: `${fontSize}px`, lineHeight: `${lineHeightPx}px` };
   const isPaused = isRunning && !isWaitingInput;
 
@@ -451,8 +466,8 @@ export default function PseudocodeEditor({
             autoComplete="off"
             wrap="off"
             aria-label="Cambridge Pseudocode Editor"
-            className="editor-input code-font ide-scroller absolute inset-0 h-full w-full resize-none overflow-auto whitespace-pre bg-transparent px-4 pt-3 pb-16 text-transparent caret-accent outline-none selection:bg-accent/30"
-            style={typeStyle}
+            className="code-font ide-scroller absolute inset-0 h-full w-full resize-none overflow-auto whitespace-pre bg-transparent px-4 pt-3 pb-16 text-transparent caret-accent outline-none selection:bg-accent/30"
+            style={{ ...typeStyle, marginLeft: -textareaInset }}
           />
         </div>
 

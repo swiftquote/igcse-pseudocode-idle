@@ -35,7 +35,8 @@ export function useKeyboardViewport() {
     const root = document.documentElement;
     const sync = () => {
       const pinchZoomed = vv.scale > 1.05;
-      const open = !pinchZoomed && window.innerHeight - vv.height > 120;
+      // Not innerHeight: Safari shrinks that too once it pans to the caret.
+      const open = !pinchZoomed && root.clientHeight - vv.height > 120;
       if (open) {
         root.dataset.keyboard = vv.height < 520 ? 'short' : 'open';
         root.style.setProperty('--vv-height', `${vv.height}px`);

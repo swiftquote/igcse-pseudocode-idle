@@ -68,7 +68,7 @@ function Array2DPreview({ arr }) {
 const STATUS = {
   ready: { label: 'Ready', tone: 'text-faint' },
   running: { label: 'Paused', tone: 'text-amber-300' },
-  waiting_input: { label: 'Waiting for INPUT', tone: 'text-accent' },
+  waiting_input: { label: 'Needs INPUT', tone: 'text-accent' },
   finished: { label: 'Finished', tone: 'text-emerald-300' },
   error: { label: 'Error', tone: 'text-rose-300' },
 };

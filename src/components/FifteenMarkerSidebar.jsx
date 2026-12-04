@@ -87,7 +87,7 @@ export default function FifteenMarkerSidebar({
                 type="button"
                 aria-pressed={briefMode === 'exam'}
                 onClick={() => setBriefMode('exam')}
-                className={`rounded px-2 py-1 font-medium transition-colors ${
+                className={`rounded px-2 py-1 font-medium transition-colors touch:min-h-11 ${
                   briefMode === 'exam'
                     ? 'bg-raised text-fg shadow-xs'
                     : 'text-muted hover:text-fg'
@@ -102,7 +102,7 @@ export default function FifteenMarkerSidebar({
                   setBriefMode('scaffold');
                   setScaffoldOpen(true);
                 }}
-                className={`rounded px-2 py-1 font-medium transition-colors ${
+                className={`rounded px-2 py-1 font-medium transition-colors touch:min-h-11 ${
                   briefMode === 'scaffold'
                     ? 'bg-amber-400/15 text-amber-200 shadow-xs'
                     : 'text-muted hover:text-fg'

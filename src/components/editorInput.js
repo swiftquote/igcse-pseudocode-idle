@@ -39,3 +39,24 @@ export function fitSnippet(code, position, snippet) {
   const atGap = previous === undefined || /\s/.test(previous);
   return atGap ? snippet.replace(/^ /, '') : snippet;
 }
+
+/**
+ * Older iOS versions pad textarea text by a fixed 3px that CSS cannot remove;
+ * newer ones do not. Returns the padding in px so the caret can be lined up
+ * with the highlighted layer behind it.
+ */
+export function measureTextareaInset() {
+  if (!window.CSS?.supports?.('-webkit-touch-callout', 'none')) return 0;
+  const font = 'position:absolute;visibility:hidden;font:16px monospace;white-space:pre;';
+  const area = document.createElement('textarea');
+  const text = document.createElement('span');
+  area.wrap = 'off';
+  area.value = text.textContent = 'MMMMMMMMMM';
+  area.style.cssText = `${font}padding:0;border:0;width:10px;height:10px`;
+  text.style.cssText = font;
+  document.body.append(area, text);
+  const extra = area.scrollWidth - text.getBoundingClientRect().width;
+  area.remove();
+  text.remove();
+  return extra >= 2 ? 3 : 0;
+}
