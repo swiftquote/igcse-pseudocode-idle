@@ -8,7 +8,7 @@ const DEMO_STUDENTS = [
     id: 'demo-1',
     studentName: 'Aisha Rahman (Demo)',
     isDemo: true,
-    completedCoreCount: 21,
+    completedCoreCount: 25,
     fifteenScores: {
       'fm-01': { ao2: 9, ao3: 6, totalMarks: 15 },
       'fm-02': { ao2: 9, ao3: 5, totalMarks: 14 },

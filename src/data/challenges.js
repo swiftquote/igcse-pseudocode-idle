@@ -1154,8 +1154,14 @@ ENDIF`,
       syntaxExample: `Highest <- Data[1]
 Lowest <- Data[1]
 FOR i <- 1 TO 5
-  IF Data[i] > Highest THEN Highest <- Data[i] ENDIF
-  IF Data[i] < Lowest THEN Lowest <- Data[i] ENDIF
+  IF Data[i] > Highest
+    THEN
+      Highest <- Data[i]
+  ENDIF
+  IF Data[i] < Lowest
+    THEN
+      Lowest <- Data[i]
+  ENDIF
 NEXT i`,
     },
     starterCode: `// Highest, Lowest & Average Score

@@ -116,7 +116,34 @@ function buildPseudocodeSkeleton(challenge) {
   const has = (check, target) =>
     challenge.constraints?.some((c) => c.check === check && c.target === target);
 
-  if (has('hasNode', 'For')) {
+  if (has('hasNode', 'CallStmt')) {
+    return [
+      ...baseLines,
+      '',
+      '// --- Structural Outline ---',
+      'INPUT <Value>',
+      'CALL <ProcedureName>(<Argument1>, <Argument2>)',
+    ].join('\n');
+  }
+
+  if (has('hasNode', 'While') && has('hasNode', 'For')) {
+    cues.push(
+      'WHILE <Condition> DO',
+      '  FOR <Counter> <- <Start> TO <End>',
+      '    // Process each iteration',
+      '  NEXT <Counter>',
+      '  // Update the loop condition',
+      'ENDWHILE'
+    );
+  } else if (has('hasArrayDim', 2)) {
+    cues.push(
+      'FOR <Row> <- <Start> TO <End>',
+      '  FOR <Column> <- <Start> TO <End>',
+      '    // Process <Array>[<Row>, <Column>]',
+      '  NEXT <Column>',
+      'NEXT <Row>'
+    );
+  } else if (has('hasNode', 'For') || has('hasArrayDim', 1)) {
     cues.push('FOR <Counter> <- <Start> TO <End>', '  // Process each iteration', 'NEXT <Counter>');
   } else if (has('hasNode', 'Repeat')) {
     cues.push('REPEAT', '  INPUT <Value>', '  // Update counter / check value', 'UNTIL <ExitCondition>');
@@ -168,6 +195,15 @@ export default function CurriculumSidebar({
   const [step2Open, setStep2Open] = useState(false);
   const [listOpen, setListOpen] = useState(!compact);
 
+  // However the challenge changes (list, Next button, reset), start on Task with the help closed
+  const [shownChallengeId, setShownChallengeId] = useState(activeChallengeId);
+  if (shownChallengeId !== activeChallengeId) {
+    setShownChallengeId(activeChallengeId);
+    setTipOpen(false);
+    setStep2Open(false);
+    setDetailTab('task');
+  }
+
   const completedCount = completedIds.length;
   const totalCount = challenges.length;
   const activeChallenge = challenges.find((c) => c.id === activeChallengeId) || challenges[0];
@@ -208,9 +244,6 @@ export default function CurriculumSidebar({
                     disabled={!unlocked}
                     aria-current={selected ? 'true' : undefined}
                     onClick={() => {
-                      setTipOpen(false);
-                      setStep2Open(false);
-                      setDetailTab('task');
                       if (compact) setListOpen(false);
                       onSelectChallenge(ch.id);
                     }}
@@ -394,7 +427,14 @@ export default function CurriculumSidebar({
 
           {effectiveTab === 'guide' && (
             <div className="space-y-4">
-              {activeChallenge.conceptGuide && (
+              {examMode && (
+                <p className="flex items-center gap-2 rounded-md bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200">
+                  <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Concept guide and example hidden in Exam Mode.
+                </p>
+              )}
+
+              {activeChallenge.conceptGuide && !examMode && (
                 <section className="card space-y-3 p-3">
                   <div className="space-y-1.5">
                     <h3 className="section-label text-sky-300">Concept explanation</h3>
