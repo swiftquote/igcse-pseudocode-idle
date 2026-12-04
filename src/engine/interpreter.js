@@ -1292,6 +1292,23 @@ export class InterpreterSession {
         }
         return this.randomFn();
       }
+      case 'EOF': {
+        if (args.length !== 1 || typeof args[0] !== 'string') {
+          throw new PseudocodeError(`EOF(Filename) expects 1 STRING argument.`, line, null, 'TypeError');
+        }
+        const fname = args[0];
+        const handle = this.openFiles.get(fname);
+        if (!handle || handle.mode !== 'READ') {
+          throw new PseudocodeError(
+            `RuntimeError: File "${fname}" is not open FOR READ.`,
+            line,
+            null,
+            'RuntimeError'
+          );
+        }
+        const lines = this.virtualFS.get(fname) || [];
+        return handle.cursor >= lines.length;
+      }
       default:
         throw new PseudocodeError(`Unknown library routine '${name}'.`, line, null, 'RuntimeError');
     }

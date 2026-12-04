@@ -67,6 +67,7 @@ export const BUILTINS = new Set([
   'LCASE',
   'ROUND',
   'RANDOM',
+  'EOF',
 ]);
 
 export const DATA_TYPES = new Set([

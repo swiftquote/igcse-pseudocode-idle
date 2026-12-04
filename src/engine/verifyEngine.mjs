@@ -145,4 +145,33 @@ console.log('\n=== 3. Verifying Cambridge 0478/0984 Edge Cases & Strict Rules ==
   console.log('  ✓ Graceful setupCode re-declaration & duplicate-declare error verified');
 }
 
+// Built-in EOF(Filename) with OPENFILE / WRITEFILE / READFILE / CLOSEFILE
+{
+  const fileProg = [
+    'DECLARE LineText : STRING',
+    'OPENFILE "Students.txt" FOR WRITE',
+    'WRITEFILE "Students.txt", "Alice"',
+    'WRITEFILE "Students.txt", "Bob"',
+    'WRITEFILE "Students.txt", "Charlie"',
+    'CLOSEFILE "Students.txt"',
+    'OPENFILE "Students.txt" FOR READ',
+    'WHILE NOT EOF("Students.txt") DO',
+    '  READFILE "Students.txt", LineText',
+    '  OUTPUT LineText',
+    'ENDWHILE',
+    'CLOSEFILE "Students.txt"',
+  ].join('\n');
+  const rFile = runWithInputs(fileProg);
+  assert.equal(rFile.ok, true, rFile.error?.message);
+  assert.deepEqual(rFile.outputs, ['Alice', 'Bob', 'Charlie']);
+
+  // EOF on a file not opened FOR READ must throw RuntimeError
+  const rNotOpen = runWithInputs('OUTPUT EOF("Missing.txt")');
+  assert.equal(rNotOpen.ok, false);
+  assert.equal(rNotOpen.error.kind, 'RuntimeError');
+  assert.match(rNotOpen.error.message, /not open FOR READ/i);
+
+  console.log('  ✓ Built-in EOF(Filename) file loop & unread-file RuntimeError verified');
+}
+
 console.log('\nALL ENGINE & 15-MARKER TESTS PASSED!');
