@@ -350,11 +350,16 @@ export function parse(source) {
 
   const parseInput = () => {
     const startTok = expectKeyword('INPUT');
-    const target = parseLValue();
+    const targets = [parseLValue()];
+    while (peek().type === 'COMMA') {
+      advance();
+      targets.push(parseLValue());
+    }
     expectNewlineOrEOF();
     return {
       type: 'Input',
-      target,
+      target: targets[0],
+      targets,
       line: startTok.line,
     };
   };

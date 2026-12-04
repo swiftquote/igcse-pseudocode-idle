@@ -96,7 +96,8 @@ const FOREIGN_KEYWORDS = {
   len: "Use Cambridge library routine 'LENGTH(String)' instead of 'len()'.",
 };
 
-export function tokenize(source) {
+export function tokenize(source, options = {}) {
+  const { captureComments = false } = options;
   const tokens = [];
   let i = 0;
   let line = 1;
@@ -133,8 +134,16 @@ export function tokenize(source) {
 
     // Comments: // to end of line
     if (ch === '/' && peek(1) === '/') {
+      const startLine = line;
+      const startCol = col;
+      advance();
+      advance();
+      let commentText = '';
       while (i < len && peek() !== '\n') {
-        advance();
+        commentText += advance();
+      }
+      if (captureComments) {
+        tokens.push({ type: 'COMMENT', value: commentText.trim(), line: startLine, col: startCol });
       }
       continue;
     }

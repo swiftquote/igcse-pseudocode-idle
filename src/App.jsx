@@ -1,12 +1,19 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CHALLENGES, SCRATCHPAD_DEFAULT_CODE } from './data/challenges.js';
+import { FIFTEEN_MARKERS } from './data/fifteenMarkers.js';
 import { InterpreterSession } from './engine/interpreter.js';
 import { runChallengeTests } from './engine/testRunner.js';
+import {
+  evaluateFifteenMarker,
+  createDeterministicRandom,
+} from './engine/fifteenMarkerGrader.js';
 import { PseudocodeError } from './engine/lexer.js';
 import TopBar from './components/TopBar.jsx';
 import CurriculumSidebar from './components/CurriculumSidebar.jsx';
+import FifteenMarkerSidebar from './components/FifteenMarkerSidebar.jsx';
 import PseudocodeEditor from './components/PseudocodeEditor.jsx';
 import ExecutionPanel from './components/ExecutionPanel.jsx';
+import TeacherDashboard from './components/TeacherDashboard.jsx';
 
 const STORAGE_KEY = 'cambridge_0478_idle_v1';
 
@@ -35,13 +42,25 @@ function loadSavedState() {
 export default function App() {
   const saved = useRef(loadSavedState()).current;
 
+  const [workspace, setWorkspace] = useState(() => saved?.workspace ?? 'core'); // 'core' | 'fifteen' | 'dashboard'
+  const [studentName, setStudentName] = useState(
+    () => saved?.studentName ?? 'Candidate 01'
+  );
   const [completedIds, setCompletedIds] = useState(() => saved?.completedIds ?? []);
   const [drafts, setDrafts] = useState(() => saved?.drafts ?? {});
+  const [fifteenDrafts, setFifteenDrafts] = useState(() => saved?.fifteenDrafts ?? {});
+  const [fifteenScores, setFifteenScores] = useState(() => saved?.fifteenScores ?? {});
+  const [importedStudents, setImportedStudents] = useState(
+    () => saved?.importedStudents ?? []
+  );
   const [scratchpadCode, setScratchpadCode] = useState(
     () => saved?.scratchpadCode ?? SCRATCHPAD_DEFAULT_CODE
   );
   const [activeChallengeId, setActiveChallengeId] = useState(
     () => saved?.activeChallengeId ?? CHALLENGES[0].id
+  );
+  const [activeFifteenId, setActiveFifteenId] = useState(
+    () => saved?.activeFifteenId ?? FIFTEEN_MARKERS[0].id
   );
   const [mode, setMode] = useState('challenge'); // 'challenge' | 'scratchpad'
   const [fontSize, setFontSize] = useState(() => saved?.fontSize ?? 14);
@@ -51,6 +70,7 @@ export default function App() {
   const [rightTab, setRightTab] = useState('console'); // 'console' | 'trace'
   const [sessionState, setSessionState] = useState(EMPTY_SESSION_STATE);
   const [testReport, setTestReport] = useState(null);
+  const [fifteenReport, setFifteenReport] = useState(null);
 
   const sessionRef = useRef(null);
   const execModeRef = useRef('run'); // 'run' | 'step'
@@ -59,19 +79,33 @@ export default function App() {
     CHALLENGES.find((c) => c.id === activeChallengeId) || CHALLENGES[0];
   const activeChallengeIdx = CHALLENGES.findIndex((c) => c.id === activeChallenge.id);
 
-  const activeCode =
-    mode === 'scratchpad'
-      ? scratchpadCode
-      : drafts[activeChallenge.id] ?? activeChallenge.starterCode;
+  const activeFifteen =
+    FIFTEEN_MARKERS.find((q) => q.id === activeFifteenId) || FIFTEEN_MARKERS[0];
+  const activeFifteenIdx = FIFTEEN_MARKERS.findIndex((q) => q.id === activeFifteen.id);
+
+  const isFifteenWorkspace = workspace === 'fifteen';
+  const isScratchpad = mode === 'scratchpad';
+
+  const activeCode = isScratchpad
+    ? scratchpadCode
+    : isFifteenWorkspace
+    ? fifteenDrafts[activeFifteen.id] ?? activeFifteen.starterCode
+    : drafts[activeChallenge.id] ?? activeChallenge.starterCode;
 
   // Auto-save to localStorage
   useEffect(() => {
     try {
       const payload = {
+        workspace,
+        studentName,
         completedIds,
         drafts,
+        fifteenDrafts,
+        fifteenScores,
+        importedStudents,
         scratchpadCode,
         activeChallengeId,
+        activeFifteenId,
         fontSize,
         examMode,
         unlockAll,
@@ -80,20 +114,43 @@ export default function App() {
     } catch {
       // Ignore quota errors
     }
-  }, [completedIds, drafts, scratchpadCode, activeChallengeId, fontSize, examMode, unlockAll]);
+  }, [
+    workspace,
+    studentName,
+    completedIds,
+    drafts,
+    fifteenDrafts,
+    fifteenScores,
+    importedStudents,
+    scratchpadCode,
+    activeChallengeId,
+    activeFifteenId,
+    fontSize,
+    examMode,
+    unlockAll,
+  ]);
 
   const stopSession = useCallback(() => {
     sessionRef.current = null;
     setSessionState(EMPTY_SESSION_STATE);
   }, []);
 
+  const handleSelectWorkspace = (nextWs) => {
+    setWorkspace(nextWs);
+    setMode('challenge');
+    setTestReport(null);
+    setFifteenReport(null);
+    stopSession();
+  };
+
   const handleCodeChange = (nextCode) => {
-    if (mode === 'scratchpad') {
+    if (isScratchpad) {
       setScratchpadCode(nextCode);
+    } else if (isFifteenWorkspace) {
+      setFifteenDrafts((prev) => ({ ...prev, [activeFifteen.id]: nextCode }));
     } else {
       setDrafts((prev) => ({ ...prev, [activeChallenge.id]: nextCode }));
     }
-    // If the user edits code while stopped on an error or stepping, clear stale debug state
     if (sessionRef.current || sessionState.error) {
       sessionRef.current = null;
       setSessionState(EMPTY_SESSION_STATE);
@@ -107,15 +164,39 @@ export default function App() {
     stopSession();
   };
 
-  const handleSwitchMode = (nextMode) => {
-    setMode(nextMode);
-    setTestReport(null);
+  const handleSelectFifteen = (id) => {
+    setMode('challenge');
+    setActiveFifteenId(id);
+    setFifteenReport(null);
     stopSession();
   };
 
-  const startFreshSession = (code) => {
+  const handleSwitchMode = (nextMode) => {
+    setMode(nextMode);
+    setTestReport(null);
+    setFifteenReport(null);
+    stopSession();
+  };
+
+  const buildExecutionSourceAndOptions = (code, extraOpts = {}) => {
+    if (isFifteenWorkspace && !isScratchpad) {
+      return {
+        fullSource: code,
+        options: {
+          lineOffset: 0,
+          allowImplicitDeclare: activeFifteen.allowImplicitDeclare !== false,
+          maxSteps: 60000,
+          ...extraOpts,
+        },
+      };
+    }
+    return { fullSource: code, options: { ...extraOpts } };
+  };
+
+  const startFreshSession = (code, extraOpts = {}) => {
     try {
-      const session = new InterpreterSession(code);
+      const { fullSource, options } = buildExecutionSourceAndOptions(code, extraOpts);
+      const session = new InterpreterSession(fullSource, options);
       sessionRef.current = session;
       return session;
     } catch (err) {
@@ -183,8 +264,15 @@ export default function App() {
   const handleResetCode = () => {
     stopSession();
     setTestReport(null);
-    if (mode === 'scratchpad') {
+    setFifteenReport(null);
+    if (isScratchpad) {
       setScratchpadCode(SCRATCHPAD_DEFAULT_CODE);
+    } else if (isFifteenWorkspace) {
+      setFifteenDrafts((prev) => {
+        const next = { ...prev };
+        delete next[activeFifteen.id];
+        return next;
+      });
     } else {
       setDrafts((prev) => {
         const next = { ...prev };
@@ -195,7 +283,7 @@ export default function App() {
   };
 
   const handleSubmitAndCheck = () => {
-    if (mode === 'scratchpad') return;
+    if (isScratchpad || isFifteenWorkspace) return;
     stopSession();
     const report = runChallengeTests(activeCode, activeChallenge);
     setTestReport(report);
@@ -216,8 +304,68 @@ export default function App() {
     }
   };
 
-  const handleGoNextChallenge = () => {
-    if (activeChallengeIdx < CHALLENGES.length - 1) {
+  const handleGradeFifteenMarker = () => {
+    if (!isFifteenWorkspace || isScratchpad) return;
+    stopSession();
+    const report = evaluateFifteenMarker(activeCode, activeFifteen);
+    setFifteenReport(report);
+    setRightTab('console');
+
+    if (report.syntaxError) {
+      setSessionState({
+        ...EMPTY_SESSION_STATE,
+        status: 'error',
+        error: report.syntaxError,
+      });
+      return;
+    }
+
+    // Persist student's best mark (or latest equal/higher mark) for Teacher Dashboard & Leaderboard
+    setFifteenScores((prev) => {
+      const existing = prev[activeFifteen.id];
+      if (!existing || report.totalMarks >= existing.totalMarks) {
+        return {
+          ...prev,
+          [activeFifteen.id]: {
+            ao2: report.ao2,
+            ao3: report.ao3,
+            totalMarks: report.totalMarks,
+            requirementBadges: report.requirementBadges,
+            passedAllScenarios: report.passedAllScenarios,
+            updatedAt: new Date().toISOString(),
+          },
+        };
+      }
+      return prev;
+    });
+  };
+
+  const handleRunSampleScenario = () => {
+    if (!isFifteenWorkspace || isScratchpad) return;
+    const sample = activeFifteen.testScenarios?.[0];
+    if (!sample) return;
+    const randomFn = createDeterministicRandom(
+      sample.seed ?? 20260478,
+      sample.randomSequence ?? null
+    );
+    const session = startFreshSession(activeCode, { randomFn });
+    if (!session) return;
+
+    let idx = 0;
+    let state = session.runUntilPause();
+    while (state.status === 'waiting_input' && idx < (sample.inputs?.length ?? 0)) {
+      state = session.runUntilPause(String(sample.inputs[idx++]));
+    }
+    setSessionState(state);
+    setRightTab('console');
+  };
+
+  const handleGoNext = () => {
+    if (isFifteenWorkspace) {
+      if (activeFifteenIdx < FIFTEEN_MARKERS.length - 1) {
+        handleSelectFifteen(FIFTEEN_MARKERS[activeFifteenIdx + 1].id);
+      }
+    } else if (activeChallengeIdx < CHALLENGES.length - 1) {
       handleSelectChallenge(CHALLENGES[activeChallengeIdx + 1].id);
     }
   };
@@ -226,10 +374,13 @@ export default function App() {
     const exportData = {
       platform: 'Cambridge IGCSE 0478/0984 Pseudocode IDLE',
       exportedAt: new Date().toISOString(),
+      studentName: studentName.trim() || 'Candidate 01',
       completedCount: completedIds.length,
       totalChallenges: CHALLENGES.length,
       completedIds,
       drafts,
+      fifteenScores,
+      fifteenDrafts,
       scratchpadCode,
     };
     const blob = new Blob([JSON.stringify(exportData, null, 2)], {
@@ -237,8 +388,9 @@ export default function App() {
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    const safeName = (studentName.trim() || 'student').replace(/[^a-z0-9-_]/gi, '_');
     a.href = url;
-    a.download = `igcse-0478-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `igcse-0478-${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -247,12 +399,22 @@ export default function App() {
     localStorage.removeItem(STORAGE_KEY);
     setCompletedIds([]);
     setDrafts({});
+    setFifteenDrafts({});
+    setFifteenScores({});
+    setImportedStudents([]);
     setScratchpadCode(SCRATCHPAD_DEFAULT_CODE);
     setActiveChallengeId(CHALLENGES[0].id);
+    setActiveFifteenId(FIFTEEN_MARKERS[0].id);
     setMode('challenge');
     setTestReport(null);
+    setFifteenReport(null);
     stopSession();
   };
+
+  const completedFifteenCount = FIFTEEN_MARKERS.filter((q) => {
+    const rec = fifteenScores[q.id];
+    return rec && (rec.passedAllScenarios || rec.totalMarks >= 12);
+  }).length;
 
   const isRunning = sessionState.status === 'running';
   const isWaitingInput = sessionState.status === 'waiting_input';
@@ -260,9 +422,21 @@ export default function App() {
   const activeLine =
     isRunning || isWaitingInput ? sessionState.currentLine : null;
 
+  const activeEditorTitle = isFifteenWorkspace
+    ? `#${String(activeFifteen.number).padStart(2, '0')}. ${activeFifteen.title}`
+    : `${String(activeChallenge.number).padStart(2, '0')}. ${activeChallenge.title}`;
+
+  const hasNextItem = isFifteenWorkspace
+    ? activeFifteenIdx < FIFTEEN_MARKERS.length - 1
+    : activeChallengeIdx < CHALLENGES.length - 1;
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#0d1117] text-slate-100">
       <TopBar
+        workspace={workspace}
+        onSelectWorkspace={handleSelectWorkspace}
+        studentName={studentName}
+        onChangeStudentName={setStudentName}
         fontSize={fontSize}
         onDecreaseFont={() => setFontSize((f) => Math.max(12, f - 2))}
         onIncreaseFont={() => setFontSize((f) => Math.min(24, f + 2))}
@@ -270,60 +444,103 @@ export default function App() {
         onToggleExamMode={() => setExamMode((e) => !e)}
         onExportProgress={handleExportProgress}
         onResetProgress={handleResetProgress}
-        completedCount={completedIds.length}
-        totalCount={CHALLENGES.length}
+        completedCoreCount={completedIds.length}
+        totalCoreCount={CHALLENGES.length}
+        completedFifteenCount={completedFifteenCount}
+        totalFifteenCount={FIFTEEN_MARKERS.length}
       />
 
-      {/* 3-Pane Split Workspace */}
-      <main className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-[290px_1fr_360px] xl:grid-cols-[310px_1fr_420px] overflow-hidden">
-        {/* Left Pane: Curriculum & Challenge Sidebar */}
-        <CurriculumSidebar
-          challenges={CHALLENGES}
-          activeChallengeId={activeChallenge.id}
-          onSelectChallenge={handleSelectChallenge}
-          completedIds={completedIds}
-          unlockAll={unlockAll}
-          onToggleUnlockAll={() => setUnlockAll((u) => !u)}
-          examMode={examMode}
-          constraintResults={testReport?.constraintResults}
-          isScratchpad={mode === 'scratchpad'}
+      {workspace === 'dashboard' ? (
+        <TeacherDashboard
+          fifteenMarkers={FIFTEEN_MARKERS}
+          totalCoreChallenges={CHALLENGES.length}
+          currentStudent={{
+            id: 'local-student',
+            studentName: studentName.trim() || 'Candidate 01',
+            completedCoreCount: completedIds.length,
+            fifteenScores,
+          }}
+          importedStudents={importedStudents}
+          onImportStudents={(list) => setImportedStudents((prev) => [...prev, ...list])}
+          onClearImported={() => setImportedStudents([])}
+          onOpenFifteenMarker={(qId) => {
+            setWorkspace('fifteen');
+            setMode('challenge');
+            setActiveFifteenId(qId);
+            setFifteenReport(null);
+            stopSession();
+          }}
         />
+      ) : (
+        <main className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-[300px_1fr_370px] xl:grid-cols-[330px_1fr_430px] overflow-hidden">
+          {/* Left Pane: Either 22-Question 15-Marker Exam Lab OR 21-Challenge Core Curriculum */}
+          {isFifteenWorkspace ? (
+            <FifteenMarkerSidebar
+              questions={FIFTEEN_MARKERS}
+              activeQuestionId={activeFifteen.id}
+              onSelectQuestion={handleSelectFifteen}
+              scoresById={fifteenScores}
+              examMode={examMode}
+              liveReport={fifteenReport}
+              onLoadModelSolution={(modelCode) => {
+                setMode('challenge');
+                handleCodeChange(modelCode);
+              }}
+            />
+          ) : (
+            <CurriculumSidebar
+              challenges={CHALLENGES}
+              activeChallengeId={activeChallenge.id}
+              onSelectChallenge={handleSelectChallenge}
+              completedIds={completedIds}
+              unlockAll={unlockAll}
+              onToggleUnlockAll={() => setUnlockAll((u) => !u)}
+              examMode={examMode}
+              constraintResults={testReport?.constraintResults}
+              isScratchpad={isScratchpad}
+            />
+          )}
 
-        {/* Center Pane: Cambridge Pseudocode Editor */}
-        <PseudocodeEditor
-          code={activeCode}
-          onChange={handleCodeChange}
-          fontSize={fontSize}
-          activeLine={activeLine}
-          errorLine={errorLine}
-          isRunning={isRunning}
-          isWaitingInput={isWaitingInput}
-          onRun={handleRun}
-          onStep={handleStep}
-          onContinue={handleContinue}
-          onStop={stopSession}
-          onResetCode={handleResetCode}
-          examMode={examMode}
-          mode={mode}
-          onSwitchMode={handleSwitchMode}
-          activeChallengeTitle={`${String(activeChallenge.number).padStart(2, '0')}. ${activeChallenge.title}`}
-        />
+          {/* Center Pane: Cambridge Pseudocode Editor */}
+          <PseudocodeEditor
+            code={activeCode}
+            onChange={handleCodeChange}
+            fontSize={fontSize}
+            activeLine={activeLine}
+            errorLine={errorLine}
+            isRunning={isRunning}
+            isWaitingInput={isWaitingInput}
+            onRun={handleRun}
+            onStep={handleStep}
+            onContinue={handleContinue}
+            onStop={stopSession}
+            onResetCode={handleResetCode}
+            examMode={examMode}
+            mode={mode}
+            onSwitchMode={handleSwitchMode}
+            activeChallengeTitle={activeEditorTitle}
+          />
 
-        {/* Right Pane: Console, Automated Tests, Variable Watch & Trace Table */}
-        <ExecutionPanel
-          activeTab={rightTab}
-          onSelectTab={setRightTab}
-          fontSize={fontSize}
-          sessionState={sessionState}
-          onSubmitInput={handleSubmitInput}
-          onClearConsole={stopSession}
-          isScratchpad={mode === 'scratchpad'}
-          onSubmitAndCheck={handleSubmitAndCheck}
-          testReport={testReport}
-          hasNextChallenge={activeChallengeIdx < CHALLENGES.length - 1}
-          onGoNextChallenge={handleGoNextChallenge}
-        />
-      </main>
+          {/* Right Pane: Console, Examiner Grader / Test Suite, Variable Watch & Trace Table */}
+          <ExecutionPanel
+            activeTab={rightTab}
+            onSelectTab={setRightTab}
+            fontSize={fontSize}
+            sessionState={sessionState}
+            onSubmitInput={handleSubmitInput}
+            onClearConsole={stopSession}
+            isScratchpad={isScratchpad}
+            isFifteenMarkerMode={isFifteenWorkspace && !isScratchpad}
+            onSubmitAndCheck={handleSubmitAndCheck}
+            testReport={testReport}
+            fifteenReport={fifteenReport}
+            onGradeFifteenMarker={handleGradeFifteenMarker}
+            onRunSampleScenario={handleRunSampleScenario}
+            hasNextChallenge={hasNextItem}
+            onGoNextChallenge={handleGoNext}
+          />
+        </main>
+      )}
     </div>
   );
 }

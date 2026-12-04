@@ -168,10 +168,25 @@ function parseInputForType(rawInput, targetType, varName, line) {
         'TypeError'
       );
     }
+    case 'ANY': {
+      const up = trimmed.toUpperCase();
+      if (up === 'TRUE') return true;
+      if (up === 'FALSE') return false;
+      if (/^-?\d+$/.test(trimmed)) return parseInt(trimmed, 10);
+      if (trimmed !== '' && !Number.isNaN(Number(trimmed))) return parseFloat(trimmed);
+      return String(rawInput ?? '');
+    }
     case 'STRING':
     default:
       return String(rawInput ?? '');
   }
+}
+
+function inferTypeFromValue(val) {
+  if (typeof val === 'boolean') return 'BOOLEAN';
+  if (typeof val === 'number') return Number.isInteger(val) ? 'INTEGER' : 'REAL';
+  if (typeof val === 'string') return 'STRING';
+  return 'ANY';
 }
 
 class ReturnSignal {
@@ -187,9 +202,9 @@ class Scope {
     this.vars = new Map(); // key: lowercase name -> { displayName, dataType, value, isConst, byRef }
   }
 
-  declare(displayName, dataType, value, isConst = false, byRef = null) {
+  declare(displayName, dataType, value, isConst = false, byRef = null, implicit = false, fromSetup = false) {
     const key = displayName.toLowerCase();
-    this.vars.set(key, { displayName, dataType, value, isConst, byRef });
+    this.vars.set(key, { displayName, dataType, value, isConst, byRef, implicit, fromSetup });
   }
 
   resolveCell(name) {
@@ -207,10 +222,21 @@ class Scope {
 
 export class InterpreterSession {
   constructor(source, options = {}) {
+    this.lineOffset = options.lineOffset ?? 0;
+    this.allowImplicitDeclare = options.allowImplicitDeclare ?? false;
     this.source = source;
     this.maxSteps = options.maxSteps ?? MAX_STEPS;
     this.randomFn = options.randomFn ?? Math.random;
-    this.ast = parse(source);
+    try {
+      this.ast = parse(source);
+    } catch (err) {
+      if (err instanceof PseudocodeError && err.line && this.lineOffset > 0 && err.line > this.lineOffset) {
+        const mappedLine = err.line - this.lineOffset;
+        const cleanMsg = err.message.replace(new RegExp(`line ${err.line}\\b`, 'gi'), `line ${mappedLine}`);
+        throw new PseudocodeError(cleanMsg, mappedLine, err.col, err.kind);
+      }
+      throw err;
+    }
 
     this.globalScope = new Scope(null, 'Global');
     this.currentScope = this.globalScope;
@@ -220,6 +246,7 @@ export class InterpreterSession {
     this.virtualFS = new Map(); // filename -> string[]
 
     this.outputs = [];
+    this.warnings = [];
     this.trace = [];
     this.traceColumns = []; // ordered list of tracked variable display names
     this.steps = 0;
@@ -271,7 +298,21 @@ export class InterpreterSession {
     return list;
   }
 
+  _mapLine(rawLine) {
+    if (!rawLine) return rawLine;
+    if (this.lineOffset > 0 && rawLine > this.lineOffset) {
+      return rawLine - this.lineOffset;
+    }
+    return rawLine;
+  }
+
+  _isSetupLine(rawLine) {
+    return this.lineOffset > 0 && rawLine <= this.lineOffset;
+  }
+
   _recordTrace(line, changedVar = null, outputText = null) {
+    if (this._isSetupLine(line)) return;
+    const mappedLine = this._mapLine(line);
     const values = {};
     for (const [, cell] of this.globalScope.vars) {
       if (cell.value && typeof cell.value === 'object' && cell.value.kind === 'array') {
@@ -298,7 +339,7 @@ export class InterpreterSession {
     }
     this.trace.push({
       step: this.steps,
-      line,
+      line: mappedLine,
       changedVar,
       values,
       output: outputText,
@@ -306,12 +347,14 @@ export class InterpreterSession {
   }
 
   _tick(line) {
-    this.steps++;
-    this.currentLine = line;
+    if (!this._isSetupLine(line)) {
+      this.steps++;
+      this.currentLine = this._mapLine(line);
+    }
     if (this.steps > this.maxSteps) {
       throw new PseudocodeError(
         `InfiniteLoopError: Execution exceeded ${this.maxSteps.toLocaleString()} steps. Check your loop termination condition!`,
-        line,
+        this._mapLine(line),
         null,
         'InfiniteLoopError'
       );
@@ -338,15 +381,36 @@ export class InterpreterSession {
   }
 
   *_execStmt(stmt) {
+    const inSetup = this._isSetupLine(stmt.line);
     this._tick(stmt.line);
-    yield { type: 'STEP', line: stmt.line };
+    if (!inSetup) {
+      yield { type: 'STEP', line: this._mapLine(stmt.line) };
+    }
 
     switch (stmt.type) {
       case 'Declare': {
         for (const name of stmt.names) {
+          const existingLocal = this.currentScope.vars.get(name.toLowerCase());
+          if (!inSetup && existingLocal) {
+            if (existingLocal.fromSetup && !existingLocal.redeclaredByStudent) {
+              existingLocal.redeclaredByStudent = true;
+              this.warnings.push(
+                `Line ${this._mapLine(stmt.line)}: '${name}' is already pre-set by the test environment (keeping pre-loaded value).`
+              );
+              continue;
+            }
+            if (!existingLocal.implicit) {
+              throw new PseudocodeError(
+                `Identifier '${name}' is already declared in this scope.`,
+                this._mapLine(stmt.line),
+                null,
+                'RuntimeError'
+              );
+            }
+          }
           const defVal = defaultValueForType(stmt.dataType);
-          this.currentScope.declare(name, stmt.dataType, defVal, false);
-          this._trackColumn(name);
+          this.currentScope.declare(name, stmt.dataType, defVal, false, null, false, inSetup);
+          if (!inSetup) this._trackColumn(name);
         }
         return null;
       }
@@ -359,7 +423,7 @@ export class InterpreterSession {
           if (!Number.isInteger(low) || !Number.isInteger(high)) {
             throw new PseudocodeError(
               `Array bounds must be INTEGER values.`,
-              stmt.line,
+              this._mapLine(stmt.line),
               null,
               'TypeError'
             );
@@ -367,7 +431,7 @@ export class InterpreterSession {
           if (high < low) {
             throw new PseudocodeError(
               `Invalid array bounds [${low}:${high}]: upper bound must be >= lower bound.`,
-              stmt.line,
+              this._mapLine(stmt.line),
               null,
               'RuntimeError'
             );
@@ -375,6 +439,28 @@ export class InterpreterSession {
           dims.push({ low, high });
         }
         for (const name of stmt.names) {
+          const existingLocal = this.currentScope.vars.get(name.toLowerCase());
+          if (!inSetup && existingLocal) {
+            if (
+              existingLocal.fromSetup &&
+              existingLocal.value?.kind === 'array' &&
+              !existingLocal.redeclaredByStudent
+            ) {
+              existingLocal.redeclaredByStudent = true;
+              this.warnings.push(
+                `Line ${this._mapLine(stmt.line)}: Array '${name}' is already pre-set by the test environment (keeping pre-loaded data).`
+              );
+              continue;
+            }
+            if (!existingLocal.implicit) {
+              throw new PseudocodeError(
+                `Identifier '${name}' is already declared in this scope.`,
+                this._mapLine(stmt.line),
+                null,
+                'RuntimeError'
+              );
+            }
+          }
           const data = new Map();
           const defVal = defaultValueForType(stmt.elementType);
           if (dims.length === 1) {
@@ -394,14 +480,30 @@ export class InterpreterSession {
             elementType: stmt.elementType,
             data,
           };
-          this.currentScope.declare(name, `ARRAY`, arrObj, false);
+          this.currentScope.declare(name, `ARRAY`, arrObj, false, null, false, inSetup);
         }
         return null;
       }
 
       case 'Constant': {
+        const existingLocal = this.currentScope.vars.get(stmt.name.toLowerCase());
+        if (!inSetup && existingLocal) {
+          if (existingLocal.fromSetup && existingLocal.isConst && !existingLocal.redeclaredByStudent) {
+            existingLocal.redeclaredByStudent = true;
+            this.warnings.push(
+              `Line ${this._mapLine(stmt.line)}: Constant '${stmt.name}' is already pre-set by the test environment (${existingLocal.value}).`
+            );
+            return null;
+          }
+          throw new PseudocodeError(
+            `Identifier '${stmt.name}' is already declared in this scope.`,
+            this._mapLine(stmt.line),
+            null,
+            'RuntimeError'
+          );
+        }
         const val = stmt.value.value;
-        this.currentScope.declare(stmt.name, stmt.value.dataType, val, true);
+        this.currentScope.declare(stmt.name, stmt.value.dataType, val, true, null, false, inSetup);
         this._recordTrace(stmt.line, stmt.name, null);
         return null;
       }
@@ -414,16 +516,24 @@ export class InterpreterSession {
       }
 
       case 'Input': {
-        const targetInfo = yield* this._resolveTargetInfo(stmt.target, stmt.line);
-        const rawInput = yield {
-          type: 'INPUT_REQUEST',
-          line: stmt.line,
-          targetName: targetInfo.label,
-          dataType: targetInfo.dataType,
-        };
-        const parsed = parseInputForType(rawInput, targetInfo.dataType, targetInfo.label, stmt.line);
-        const changedName = yield* this._assignTarget(stmt.target, parsed, stmt.line);
-        this._recordTrace(stmt.line, changedName, null);
+        const targets = stmt.targets || [stmt.target];
+        for (const tgt of targets) {
+          const targetInfo = yield* this._resolveTargetInfo(tgt, stmt.line);
+          const rawInput = yield {
+            type: 'INPUT_REQUEST',
+            line: this._mapLine(stmt.line),
+            targetName: targetInfo.label,
+            dataType: targetInfo.dataType,
+          };
+          const parsed = parseInputForType(
+            rawInput,
+            targetInfo.dataType,
+            targetInfo.label,
+            this._mapLine(stmt.line)
+          );
+          const changedName = yield* this._assignTarget(tgt, parsed, stmt.line);
+          this._recordTrace(stmt.line, changedName, null);
+        }
         return null;
       }
 
@@ -481,19 +591,26 @@ export class InterpreterSession {
       }
 
       case 'For': {
-        const cell = this.currentScope.resolveCell(stmt.iterator);
+        let cell = this.currentScope.resolveCell(stmt.iterator);
+        if (!cell && this.allowImplicitDeclare) {
+          this.currentScope.declare(stmt.iterator, 'INTEGER', 0, false, null, true, false);
+          cell = this.currentScope.resolveCell(stmt.iterator);
+        }
         if (!cell) {
           throw new PseudocodeError(
             `Variable '${stmt.iterator}' must be declared with 'DECLARE ${stmt.iterator} : INTEGER' before using it in a FOR loop.`,
-            stmt.line,
+            this._mapLine(stmt.line),
             null,
             'RuntimeError'
           );
         }
+        if (cell.implicit && cell.dataType === 'ANY') {
+          cell.dataType = 'INTEGER';
+        }
         if (cell.dataType !== 'INTEGER') {
           throw new PseudocodeError(
             `TypeError: FOR loop counter '${stmt.iterator}' must be of type INTEGER.`,
-            stmt.line,
+            this._mapLine(stmt.line),
             null,
             'TypeError'
           );
@@ -744,11 +861,15 @@ export class InterpreterSession {
   }
 
   *_resolveTargetInfo(target, line) {
-    const cell = this.currentScope.resolveCell(target.name);
+    let cell = this.currentScope.resolveCell(target.name);
+    if (!cell && this.allowImplicitDeclare && target.type === 'Identifier') {
+      this.currentScope.declare(target.name, 'ANY', null, false, null, true, false);
+      cell = this.currentScope.resolveCell(target.name);
+    }
     if (!cell) {
       throw new PseudocodeError(
         `RuntimeError: Variable '${target.name}' has not been declared. Add 'DECLARE ${target.name} : <TYPE>' first.`,
-        line,
+        this._mapLine(line),
         null,
         'RuntimeError'
       );
@@ -756,7 +877,7 @@ export class InterpreterSession {
     if (cell.isConst) {
       throw new PseudocodeError(
         `RuntimeError: Cannot modify CONSTANT '${cell.displayName}'.`,
-        line,
+        this._mapLine(line),
         null,
         'RuntimeError'
       );
@@ -765,7 +886,7 @@ export class InterpreterSession {
       if (!cell.value || cell.value.kind !== 'array') {
         throw new PseudocodeError(
           `RuntimeError: '${cell.displayName}' is not an ARRAY.`,
-          line,
+          this._mapLine(line),
           null,
           'RuntimeError'
         );
@@ -774,7 +895,7 @@ export class InterpreterSession {
       for (const idxExpr of target.indices) {
         indices.push(yield* this._evalExpr(idxExpr));
       }
-      this._validateArrayIndices(cell.displayName, cell.value, indices, line);
+      this._validateArrayIndices(cell.displayName, cell.value, indices, this._mapLine(line));
       return {
         label: `${cell.displayName}[${indices.join(', ')}]`,
         dataType: cell.value.elementType,
@@ -783,7 +904,7 @@ export class InterpreterSession {
     if (cell.value && typeof cell.value === 'object' && cell.value.kind === 'array') {
       throw new PseudocodeError(
         `RuntimeError: Cannot assign directly to entire array '${cell.displayName}'. Specify an index like ${cell.displayName}[1].`,
-        line,
+        this._mapLine(line),
         null,
         'RuntimeError'
       );
@@ -827,11 +948,16 @@ export class InterpreterSession {
   }
 
   *_assignTarget(target, val, line) {
-    const cell = this.currentScope.resolveCell(target.name);
+    let cell = this.currentScope.resolveCell(target.name);
+    if (!cell && this.allowImplicitDeclare && target.type === 'Identifier') {
+      const inferred = inferTypeFromValue(val);
+      this.currentScope.declare(target.name, inferred, val, false, null, true, false);
+      cell = this.currentScope.resolveCell(target.name);
+    }
     if (!cell) {
       throw new PseudocodeError(
         `RuntimeError: Variable '${target.name}' has not been declared. Add 'DECLARE ${target.name} : <TYPE>' first.`,
-        line,
+        this._mapLine(line),
         null,
         'RuntimeError'
       );
@@ -839,7 +965,7 @@ export class InterpreterSession {
     if (cell.isConst) {
       throw new PseudocodeError(
         `RuntimeError: Cannot reassign CONSTANT '${cell.displayName}'.`,
-        line,
+        this._mapLine(line),
         null,
         'RuntimeError'
       );
@@ -848,7 +974,7 @@ export class InterpreterSession {
       if (!cell.value || cell.value.kind !== 'array') {
         throw new PseudocodeError(
           `RuntimeError: '${cell.displayName}' is not an ARRAY.`,
-          line,
+          this._mapLine(line),
           null,
           'RuntimeError'
         );
@@ -857,19 +983,29 @@ export class InterpreterSession {
       for (const idxExpr of target.indices) {
         indices.push(yield* this._evalExpr(idxExpr));
       }
-      this._validateArrayIndices(cell.displayName, cell.value, indices, line);
+      this._validateArrayIndices(cell.displayName, cell.value, indices, this._mapLine(line));
       const checked = coerceAndValidate(
         val,
         cell.value.elementType,
         `${cell.displayName}[${indices.join(',')}]`,
-        line
+        this._mapLine(line)
       );
       cell.value.data.set(indices.join(','), checked);
       this._lastIndexedFormatted = formatValue(checked, cell.value.elementType);
       return `${cell.displayName}[${indices.join(',')}]`;
     }
 
-    const checked = coerceAndValidate(val, cell.dataType, cell.displayName, line);
+    if (cell.implicit) {
+      if (cell.dataType === 'ANY') {
+        cell.dataType = inferTypeFromValue(val);
+      } else if (cell.dataType === 'INTEGER' && typeof val === 'number' && !Number.isInteger(val)) {
+        cell.dataType = 'REAL';
+      } else if (cell.dataType === 'CHAR' && typeof val === 'string' && val.length !== 1) {
+        cell.dataType = 'STRING';
+      }
+    }
+
+    const checked = coerceAndValidate(val, cell.dataType, cell.displayName, this._mapLine(line));
     cell.value = checked;
     return cell.displayName;
   }
@@ -1204,9 +1340,12 @@ export class InterpreterSession {
       return this.getState(result.value);
     } catch (err) {
       this.status = 'error';
-      this.error = err instanceof PseudocodeError
-        ? err
-        : new PseudocodeError(err.message || String(err), this.currentLine, null, 'RuntimeError');
+      if (err instanceof PseudocodeError) {
+        const mappedLine = this._mapLine(err.line);
+        this.error = new PseudocodeError(err.message, mappedLine, err.col, err.kind);
+      } else {
+        this.error = new PseudocodeError(err.message || String(err), this.currentLine, null, 'RuntimeError');
+      }
       return this.getState({ type: 'ERROR', error: this.error });
     }
   }
@@ -1236,6 +1375,7 @@ export class InterpreterSession {
       currentLine: this.currentLine,
       pendingInput: this.pendingInput,
       outputs: [...this.outputs],
+      warnings: [...this.warnings],
       variables: this.getVariablesSnapshot(),
       trace: [...this.trace],
       traceColumns: [...this.traceColumns],
@@ -1289,6 +1429,7 @@ export function runWithInputs(source, inputs = [], options = {}) {
       ok: false,
       error: state.error,
       outputs: state.outputs,
+      variables: state.variables,
       trace: state.trace,
       steps: state.steps,
       ast: session.ast,
@@ -1299,6 +1440,7 @@ export function runWithInputs(source, inputs = [], options = {}) {
     ok: true,
     error: null,
     outputs: state.outputs,
+    variables: state.variables,
     trace: state.trace,
     steps: state.steps,
     ast: session.ast,

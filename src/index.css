@@ -78,3 +78,25 @@ body,
   inset-inline-start: 0;
   z-index: 1;
 }
+
+/* Accessible tab indicator using ::after border underline (WCAG 1.4.1 & Forced Colors safe) */
+.ide-tab {
+  position: relative;
+  color: #94a3b8;
+}
+
+.ide-tab:hover {
+  color: #e2e8f0;
+}
+
+.ide-tab[aria-selected="true"] {
+  color: #38bdf8;
+}
+
+.ide-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid #38bdf8;
+}
+
