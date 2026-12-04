@@ -28,7 +28,7 @@ const RAW_CHALLENGES = [
     topic: '8.1.1 – 8.1.3 Sequence, Input & Output',
     scenario: `Write a program that:
 1. Asks the user to input the length and then the width of a rectangle (both REAL).
-2. Calculates the area and the perimeter of the rectangle.
+2. Calculates the area (length × width) and the perimeter (2 × (length + width)) of the rectangle.
 3. Outputs the area on line 1 and the perimeter on line 2 (numbers only).
 
 Example
@@ -97,7 +97,7 @@ OUTPUT Perimeter`,
     topic: '8.1.4(f) Integer Division & Remainder',
     scenario: `Write a program that:
 1. Asks the user to input a total number of minutes (INTEGER).
-2. Uses DIV and MOD to convert the total into whole hours and remaining minutes.
+2. Uses DIV and MOD to convert the total into whole hours and remaining minutes (1 hour = 60 minutes).
 3. Outputs the hours on line 1 and the remaining minutes on line 2 (numbers only).
 
 Example
@@ -160,7 +160,7 @@ OUTPUT Mins`,
     topic: '8.1.1 & 8.1.7 CONSTANT, Power (^) & ROUND',
     scenario: `Write a program that:
 1. Asks the user to input the radius of a circle (REAL).
-2. Calculates the area and the circumference of the circle, using the constant Pi and the ^ operator.
+2. Calculates the area (π × radius²) and the circumference (2 × π × radius) of the circle, using the constant Pi and the ^ operator.
 3. Uses ROUND() to round both answers to 2 decimal places.
 4. Outputs the area on line 1 and the circumference on line 2 (numbers only).
 
@@ -227,7 +227,7 @@ OUTPUT ROUND(Circumference, 2)`,
     topic: '8.1.4(f) Operator Precedence & REAL Arithmetic',
     scenario: `Write a program that:
 1. Asks the user to input a temperature in degrees Celsius (REAL).
-2. Converts the temperature to degrees Fahrenheit.
+2. Converts the temperature to degrees Fahrenheit (multiply by 9, divide by 5, then add 32).
 3. Uses ROUND() to round the answer to 1 decimal place.
 4. Outputs the Fahrenheit temperature (number only).
 
@@ -292,7 +292,7 @@ OUTPUT ROUND(Fahrenheit, 1)`,
     scenario: `Write a program that:
 1. Asks the user to input the total number of sweets a shop has to pack (INTEGER).
 2. Uses DIV and MOD with the constant BagSize (sweets in one full bag) to find the number of full bags and the number of sweets left over.
-3. Calculates the money made from selling the full bags, using the constant BagPrice (price of one full bag), and rounds it to 2 decimal places.
+3. Calculates the money made (number of full bags × price of one full bag), using the constant BagPrice, and rounds it to 2 decimal places.
 4. Outputs the full bags on line 1, the leftover sweets on line 2 and the money made on line 3 (numbers only).
 
 Example
@@ -597,7 +597,7 @@ OUTPUT Price`,
     topic: '8.1.4(f) Precedence of AND, OR & MOD',
     scenario: `Write a program that:
 1. Asks the user to input a year (INTEGER).
-2. Uses MOD, AND and OR to decide whether it is a leap year. Remember that century years (such as 1900 and 2000) follow a special rule.
+2. Uses MOD, AND and OR to decide whether it is a leap year. A leap year divides exactly by 4 but not by 100, unless it also divides exactly by 400.
 3. Outputs exactly "Leap Year" or "Not Leap Year".
 
 Example 1
@@ -1022,7 +1022,7 @@ OUTPUT Rejected`,
     topic: '8.1.4(c) Pre-Condition WHILE...DO...ENDWHILE',
     scenario: `Write a program that:
 1. Uses a WHILE loop to ask the user to input positive whole numbers (INTEGER) until -1 is entered.
-2. Calculates the average of the numbers entered, without including the -1.
+2. Calculates the average (total of the numbers ÷ how many were entered), without including the -1.
 3. Uses ROUND() to round the average to 1 decimal place, then outputs it (number only).
 4. Outputs only "No Data" if -1 is the first number entered.
 
@@ -1340,7 +1340,7 @@ ENDIF`,
     topic: '7.4 Standard Methods of Solution',
     scenario: `Write a program that:
 1. Asks the user to input 5 scores (INTEGER) and stores them in the array Scores.
-2. Finds the highest score, the lowest score and the average score.
+2. Finds the highest score, the lowest score and the average score (total of the scores ÷ number of scores).
 3. Uses ROUND() to round the average to 1 decimal place.
 4. Outputs the highest on line 1, the lowest on line 2 and the average on line 3 (numbers only).
 
@@ -1517,7 +1517,7 @@ OUTPUT Count`,
     title: 'User-Defined Function (IsEven)',
     topic: '8.1.6 Defining & Calling Functions',
     scenario: `Write a function and program that:
-1. Defines a function IsEven that takes a whole number (INTEGER) and returns TRUE if it is even or FALSE if it is odd.
+1. Defines a function IsEven that takes a whole number (INTEGER) and returns TRUE if it is even (divides exactly by 2) or FALSE if it is odd.
 2. Asks the user to input a limit (INTEGER).
 3. Uses a FOR loop and the function IsEven to output every even number from 1 up to and including the limit, one per line (numbers only).
 4. Outputs only "None" if there are no even numbers to output.
@@ -1601,7 +1601,7 @@ ENDIF`,
     topic: '8.1.6 Defining & Calling Procedures',
     scenario: `Write a procedure and program that:
 1. Defines a procedure DisplayLine that takes an item name (STRING), a quantity (INTEGER) and the price of one item (REAL).
-2. Inside the procedure, calculates the total cost, uses ROUND() to round it to 2 decimal places, and outputs the item name, a colon, a space and the total cost on one line.
+2. Inside the procedure, calculates the total cost (quantity × price of one item), uses ROUND() to round it to 2 decimal places, and outputs the item name, a colon, a space and the total cost on one line.
 3. Asks the user to input the name, quantity and price of the first item, and then the same for the second item.
 4. After all 6 inputs, uses CALL to run DisplayLine once for each item.
 
