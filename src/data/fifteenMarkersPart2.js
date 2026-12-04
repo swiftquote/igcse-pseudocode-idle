@@ -10,11 +10,22 @@ export const FIFTEEN_MARKERS_PART_2 = [
   {
     id: 'fm-12',
     number: 12,
-    title: 'Running Club Verification & Certificates',
+    title: 'Running Club Results & Certificates',
     paperRef: '0478/21 Oct/Nov 2024 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['MemberName', 'MemberTime', 'MemberCertificate'],
-    scenarioBrief: `A running club stores member names in 1D array MemberName[1:ClubSize], run times (seconds) in 1D array MemberTime[1:ClubSize], and certificate winners in 1D array MemberCertificate[1:ClubSize]. (Scaled in setup: CONSTANT ClubSize <- 5.)
+    scenarioBrief: `A running club holds a race for its members. Member names are stored in the 1D array MemberName[], their race times in seconds are stored in the 1D array MemberTime[], and the names of members who earn a certificate are stored in the 1D array MemberCertificate[]. For example, member 3's name is stored in MemberName[3] and their race time is stored in MemberTime[3].
+
+The arrays MemberName[], MemberTime[] and MemberCertificate[], and the constant ClubSize, have already been set up and the member names stored.
+
+To prevent input errors, each member's time must be entered twice and only accepted when both entries match and are greater than zero. Prizes are awarded for "First", "Second" and "Third" fastest times, and a certificate is awarded to every member who completes the race in under 240 seconds.
+
+Write a program that meets the following requirements:
+• inputs and verifies each member's race time using double-entry verification and stores it in MemberTime[]
+• sorts MemberTime[] and MemberName[] into ascending order of time
+• outputs the names and times of the "First", "Second" and "Third" placed runners
+• stores the names of all members with a time under 240 seconds in MemberCertificate[] and outputs the total number of certificates to be printed.`,
+    scaffoldHints: `A running club stores member names in 1D array MemberName[1:ClubSize], run times (seconds) in 1D array MemberTime[1:ClubSize], and certificate winners in 1D array MemberCertificate[1:ClubSize]. (Scaled in setup: CONSTANT ClubSize <- 5.)
 
 Prizes go to the top 3 fastest times ("First", "Second", "Third"), and certificates are awarded to every member with a time strictly under 240 seconds.
 Write a program that:
@@ -169,11 +180,23 @@ OUTPUT "Number of certificates to be printed: ", CertCount`,
   {
     id: 'fm-13',
     number: 13,
-    title: 'House Room Dimensions & Area Analyser',
+    title: 'House Room Area Analyser',
     paperRef: '0478/22 Oct/Nov 2024 Q12',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Rooms', 'Dimensions', 'Number'],
-    scenarioBrief: `A 1D STRING array Rooms[1:20] stores room names in a house, and a 2D REAL array Dimensions[1:20, 1:3] stores each room's length (col 1), width (col 2), and calculated area (col 3).
+    scenarioBrief: `A program is required to record and analyse the rooms in a house. Room names are stored in the 1D array Rooms[], and each room's length, width and calculated area (in metres and square metres) are stored in the 2D array Dimensions[]. For example, room 2's name is stored in Rooms[2], and its length, width and area are stored in Dimensions[2, 1], Dimensions[2, 2] and Dimensions[2, 3].
+
+The variable Number stores the number of rooms in the house, which must be between 3 and 20 inclusive.
+
+The arrays Rooms[] and Dimensions[], and the variable Number, have already been set up.
+
+Write a program that meets the following requirements:
+• inputs and validates Number
+• inputs each room's name, length and width, calculates its area rounded to two decimal places, and stores all values in Rooms[] and Dimensions[]
+• calculates the total area of the house and the average room area, rounded to two decimal places
+• finds the names of the largest and smallest rooms by area
+• outputs each room's name, length, width and area, followed by the largest room name, smallest room name, total house area and average room area.`,
+    scaffoldHints: `A 1D STRING array Rooms[1:20] stores room names in a house, and a 2D REAL array Dimensions[1:20, 1:3] stores each room's length (col 1), width (col 2), and calculated area (col 3).
 Variable Number stores the number of rooms (must be between 3 and 20 inclusive).
 
 Write a program that:
@@ -315,11 +338,22 @@ OUTPUT "Average room area: ", AvArea, " sq m"`,
   {
     id: 'fm-14',
     number: 14,
-    title: 'Litter Picking Leaderboard & Certificates',
+    title: 'Litter Picking Group Results',
     paperRef: '0478/23 Oct/Nov 2024 Q12',
     allowImplicitDeclare: true,
     mandatoryStructures: ['PickerName', 'PickedWeight', 'PickerCertificate'],
-    scenarioBrief: `Members of a litter-picking group have their names stored in 1D array PickerName[1:GroupSize] and picked weights (kg, 1 d.p.) stored in 1D array PickedWeight[1:GroupSize]. (Scaled in setup: CONSTANT GroupSize <- 4.)
+    scenarioBrief: `A local litter-picking group records the weight of litter collected by each member, in kilograms to one decimal place. Member names are stored in the 1D array PickerName[], collected weights are stored in the 1D array PickedWeight[], and the names of certificate winners are stored in the 1D array PickerCertificate[]. For example, member 2's name is stored in PickerName[2] and their collected weight is stored in PickedWeight[2].
+
+The arrays PickerName[], PickedWeight[] and PickerCertificate[], and the constant GroupSize, have already been set up and the member names stored.
+
+Each collected weight must be greater than 0.0 kg and less than 15.0 kg. Prizes are awarded for "Best in Group" and "Second best in Group", and a certificate is awarded to every member who collects more than 3.0 kg.
+
+Write a program that meets the following requirements:
+• inputs and validates each member's collected weight and stores it in PickedWeight[]
+• sorts PickedWeight[] and PickerName[] into descending order of weight
+• outputs "Best in Group" and "Second best in Group" with the corresponding member names and weights
+• stores the names of all members who collected more than 3.0 kg in PickerCertificate[] and outputs the total number of certificates to be awarded.`,
+    scaffoldHints: `Members of a litter-picking group have their names stored in 1D array PickerName[1:GroupSize] and picked weights (kg, 1 d.p.) stored in 1D array PickedWeight[1:GroupSize]. (Scaled in setup: CONSTANT GroupSize <- 4.)
 
 Prizes go to the two heaviest weights ("Best in Group" and "Second best in Group"), and certificates are awarded to all members with a weight strictly over 3.0 kg (stored in PickerCertificate[]).
 Write a program that:
@@ -464,11 +498,22 @@ OUTPUT "Number of certificates to be printed: ", Count`,
   {
     id: 'fm-15',
     number: 15,
-    title: 'Sports Club 6-Character Membership System',
+    title: 'Sports Club Membership System',
     paperRef: '0478/22 Feb/Mar 2025 Q10',
     allowImplicitDeclare: true,
     mandatoryStructures: ['MemberID', 'Name', 'NewID'],
-    scenarioBrief: `A sports club identifies members with a unique 6-character alphanumeric code stored in 1D array MemberID[1:MaxMembers], and stores first/last names in 2D array Name[1:MaxMembers, 1:2]. Variable NewID holds a newly entered membership code. (Pre-set: CONSTANT MaxMembers <- 20, with slot 1 pre-populated as "CLUB01", "Sam", "Lee".)
+    scenarioBrief: `A sports club identifies every member by a unique 6-character membership code stored in the 1D array MemberID[]. Each member's first name and last name are stored in the 2D array Name[]. For example, member 1's code is stored in MemberID[1], their first name in Name[1, 1] and their last name in Name[1, 2]. The variable NewID is used to store a newly entered membership code.
+
+The arrays MemberID[] and Name[], the variable NewID, and the constant MaxMembers have already been set up, with the first member ("CLUB01", "Sam", "Lee") already stored.
+
+Write a program that meets the following requirements:
+• displays a validated menu repeatedly until the user chooses to stop:
+  1. add a new member
+  2. display all members
+  3. stop
+• when adding a new member, inputs NewID and validates that it is exactly 6 characters long and has not already been used in MemberID[], displaying suitable error messages and re-prompting until a valid, unique code is entered; then stores NewID and the member's first and last name in the next available position
+• when displaying members, outputs the membership code, first name and last name for every stored member.`,
+    scaffoldHints: `A sports club identifies members with a unique 6-character alphanumeric code stored in 1D array MemberID[1:MaxMembers], and stores first/last names in 2D array Name[1:MaxMembers, 1:2]. Variable NewID holds a newly entered membership code. (Pre-set: CONSTANT MaxMembers <- 20, with slot 1 pre-populated as "CLUB01", "Sam", "Lee".)
 
 Write a menu-driven program repeating until option 3 (stop) is chosen:
 • 1 — Input a new member: input NewID, validate LENGTH(NewID) = 6 AND check that NewID is unique across existing MemberID[] entries (re-prompting if invalid or duplicate); store in the first empty slot and input first and last name into Name[]
@@ -612,11 +657,21 @@ UNTIL Answer = 3`,
   {
     id: 'fm-16',
     number: 16,
-    title: 'Five-Event Tournament Medals',
+    title: 'Five-Event Tournament',
     paperRef: '0478/21 May/June 2025 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['CompetitorName', 'CompetitorScore', 'Points'],
-    scenarioBrief: `1D array CompetitorName[1:NumCompetitors] holds competitor names in a 5-event tournament. 2D array CompetitorScore[1:NumCompetitors, 1:5] stores event scores (0 to 100 inclusive), and 1D array Points[1:NumCompetitors] stores each competitor's total across all 5 events. (Scaled in setup: CONSTANT NumCompetitors <- 3.)
+    scenarioBrief: `Competitors take part in a five-event tournament. Competitor names are stored in the 1D array CompetitorName[], their scores in each of the five events are stored in the 2D array CompetitorScore[], and each competitor's overall total points are stored in the 1D array Points[]. For example, competitor 2's name is stored in CompetitorName[2], their score in event 4 is stored in CompetitorScore[2, 4], and their overall total is stored in Points[2].
+
+The arrays CompetitorName[], CompetitorScore[] and Points[], and the constant NumCompetitors, have already been set up and the competitor names stored.
+
+Each event score must be between 0 and 100 inclusive. Suitable error messages must be displayed for any invalid score.
+
+Write a program that meets the following requirements:
+• inputs and validates the score for every competitor in each of the 5 events and stores them in CompetitorScore[]
+• finds the highest score achieved in each of the 5 events and outputs the name(s) of all competitors who achieved that score
+• calculates and stores each competitor's total points across all 5 events in Points[], finds the highest overall total, and outputs the name(s) of the overall tournament winner(s).`,
+    scaffoldHints: `1D array CompetitorName[1:NumCompetitors] holds competitor names in a 5-event tournament. 2D array CompetitorScore[1:NumCompetitors, 1:5] stores event scores (0 to 100 inclusive), and 1D array Points[1:NumCompetitors] stores each competitor's total across all 5 events. (Scaled in setup: CONSTANT NumCompetitors <- 3.)
 
 Write a program that:
 • inputs and validates scores (0 to 100 inclusive) for each competitor in each of the 5 events, storing them in CompetitorScore[]
@@ -778,11 +833,23 @@ NEXT Comp`,
   {
     id: 'fm-17',
     number: 17,
-    title: 'Video Library Collection & Multi-Match Search',
+    title: 'Video Library Collection',
     paperRef: '0478/23 May/June 2025 Q8',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Video', 'Results'],
-    scenarioBrief: `A collector stores video items in 2D STRING array Video[1:MaxVideos, 1:4] (col 1: title, col 2: format, col 3: release year, col 4: storage code). 2D STRING array Results[1:10, 1:4] stores search results. (Scaled in setup: CONSTANT MaxVideos <- 15.)
+    scenarioBrief: `A collector catalogues videos in a 2D array Video[]. Each row stores a video's title, format, release year and storage code. For example, the third video's title, format, release year and storage code are stored in Video[3, 1], Video[3, 2], Video[3, 3] and Video[3, 4]. A second 2D array Results[] is used to hold matching records found during a search.
+
+The arrays Video[] and Results[], and the constant MaxVideos, have already been set up.
+
+Write a program that meets the following requirements:
+• initialises all elements of Video[] to empty strings
+• displays a validated menu repeatedly until the user chooses to stop:
+  1. add video(s) to the collection
+  2. search for a video by title
+  3. stop
+• when adding videos, stores each video's title, format, release year and storage code in the next empty row of Video[], and asks the user whether they want to add another video ('Y' or 'N')
+• when searching, clears Results[], inputs a title to search for, copies all matching rows from Video[] into Results[], and outputs every matching record found (or outputs "Not found" if there are no matches).`,
+    scaffoldHints: `A collector stores video items in 2D STRING array Video[1:MaxVideos, 1:4] (col 1: title, col 2: format, col 3: release year, col 4: storage code). 2D STRING array Results[1:10, 1:4] stores search results. (Scaled in setup: CONSTANT MaxVideos <- 15.)
 
 Write a program that:
 • initialises all elements of Video[] to ""
@@ -950,11 +1017,25 @@ UNTIL Answer = 3`,
   {
     id: 'fm-18',
     number: 18,
-    title: 'Archery Competition (Discard Highest & Lowest)',
+    title: 'Archery Competition',
     paperRef: '0478/21 Oct/Nov 2025 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['CompetitorName', 'CompetitorScore'],
-    scenarioBrief: `In an archery competition, 1D array CompetitorName[1:NumCompetitors] stores archer names and 2D array CompetitorScore[1:NumCompetitors, 1:10] stores scores across 10 rounds (0 to 30 inclusive per round). (Scaled in setup: CONSTANT NumCompetitors <- 3.)
+    scenarioBrief: `In an archery competition, each archer shoots 10 rounds and scores between 0 and 30 inclusive in each round. Archer names are stored in the 1D array CompetitorName[] and their round scores are stored in the 2D array CompetitorScore[]. For example, archer 2's name is stored in CompetitorName[2] and their score in round 5 is stored in CompetitorScore[2, 5].
+
+The arrays CompetitorName[] and CompetitorScore[], and the constant NumCompetitors, have already been set up and the archer names stored.
+
+To determine qualification, each archer's single highest round score and single lowest round score are discarded, and the remaining 8 round scores are totalled:
+• 210 or more — qualified
+• 180 to 209 inclusive — reserve
+• below 180 — not qualified
+
+Write a program that meets the following requirements:
+• inputs and validates all 10 round scores for every archer and stores them in CompetitorScore[]
+• calculates each archer's adjusted 8-round total by discarding their highest and lowest round scores
+• outputs each archer's name and qualification status
+• counts and outputs the total number of qualified, reserve and not qualified archers.`,
+    scaffoldHints: `In an archery competition, 1D array CompetitorName[1:NumCompetitors] stores archer names and 2D array CompetitorScore[1:NumCompetitors, 1:10] stores scores across 10 rounds (0 to 30 inclusive per round). (Scaled in setup: CONSTANT NumCompetitors <- 3.)
 
 After 10 rounds, each competitor's single highest score and single lowest score are discarded, leaving the sum of the remaining 8 rounds:
 • >= 210: qualified
@@ -1120,11 +1201,23 @@ OUTPUT "Not qualified: ", NotQualified`,
   {
     id: 'fm-19',
     number: 19,
-    title: 'Random Number Generator Fairness Tester',
+    title: 'Random Number Generator Fairness Test',
     paperRef: '0478/22 Oct/Nov 2025 Q8',
     allowImplicitDeclare: false,
     mandatoryStructures: ['RandomNumber', 'CountedNumber'],
-    scenarioBrief: `A program tests the fairness of RANDOM(). (Scaled in setup: CONSTANT MaxRolls <- 50; use MaxRolls instead of 100000.)
+    scenarioBrief: `A program is required to test the fairness of the random number generator by generating MaxRolls random whole numbers between 1 and 10 inclusive.
+
+The 1D array RandomNumber[] must be used to store all generated integers. The 2D array CountedNumber[] must be used to store each integer from 1 to 10 alongside the number of times it occurred. For example, the integer 4 is stored in CountedNumber[4, 1] and its frequency count is stored in CountedNumber[4, 2].
+
+Only the constant MaxRolls has been set up. All arrays and variables used in your program must be explicitly declared.
+
+Write a program that meets the following requirements:
+• declares RandomNumber[], CountedNumber[] and all other variables used
+• generates MaxRolls random whole numbers from 1 to 10 inclusive and stores them in RandomNumber[]
+• counts how many times each integer from 1 to 10 appears and stores the values and counts in CountedNumber[]
+• sorts CountedNumber[] into descending order of frequency
+• outputs each integer from 1 to 10 in sorted order together with its experimental probability (frequency divided by MaxRolls), rounded to four decimal places.`,
+    scaffoldHints: `A program tests the fairness of RANDOM(). (Scaled in setup: CONSTANT MaxRolls <- 50; use MaxRolls instead of 100000.)
 NOTE: All arrays and variables used MUST be declared with DECLARE for this question!
 
 • 1D INTEGER array RandomNumber[1:MaxRolls] stores the generated random integers (1 to 10 inclusive).
@@ -1263,11 +1356,23 @@ NEXT Index1`,
   {
     id: 'fm-20',
     number: 20,
-    title: 'Two-Player Random Dice Comparison Game',
+    title: 'Two-Player Dice Comparison Game',
     paperRef: '0478/23 Oct/Nov 2025 Q10',
     allowImplicitDeclare: true,
     mandatoryStructures: ['NumberGenerated'],
-    scenarioBrief: `Two players compete in a random number comparison game using 2D INTEGER array NumberGenerated[1:2, 1:MaxRounds]. (Scaled in setup: CONSTANT MaxRounds <- 10.)
+    scenarioBrief: `Two players compete in a random dice comparison game lasting MaxRounds rounds. The 2D array NumberGenerated[] is used to store the random whole numbers (from 1 to 6 inclusive) generated for both players across all rounds. For example, Player 1's roll in round 3 is stored in NumberGenerated[1, 3] and Player 2's roll in round 3 is stored in NumberGenerated[2, 3].
+
+The array NumberGenerated[] and the constant MaxRounds have already been set up.
+
+In each round, the player with the higher roll scores 2 points; if both players roll the same number, each player scores 1 point. If the players finish with equal total points after MaxRounds rounds, tie-breaker pairs of random numbers (1 to 6) are rolled repeatedly until one player rolls higher than the other, earning 2 bonus points to win the game.
+
+Write a program that meets the following requirements:
+• inputs the names of Player 1 and Player 2, validating that neither name is left blank
+• generates MaxRounds random whole numbers (1 to 6) for each player and stores them in NumberGenerated[]
+• compares each round's rolls and totals both players' points
+• breaks any tie at the end of the main rounds using the tie-breaker rule above
+• outputs both players' names and final points in descending order of score (winner first, runner-up second).`,
+    scaffoldHints: `Two players compete in a random number comparison game using 2D INTEGER array NumberGenerated[1:2, 1:MaxRounds]. (Scaled in setup: CONSTANT MaxRounds <- 10.)
 
 Rules:
 • Input and presence-validate (<> "") the names of Player 1 and Player 2.
@@ -1417,11 +1522,23 @@ ENDIF`,
   {
     id: 'fm-21',
     number: 21,
-    title: 'Monthly Sunshine & Leap Year Tracker',
+    title: 'Monthly Sunshine Tracker',
     paperRef: '0984/21 May/June 2026 Q12',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Sunshine', 'MonthDays'],
-    scenarioBrief: `A weather station records daily sunshine minutes in 1D array Sunshine[1:31]. 1D array MonthDays[1:3] stores days in January (31), February (28), and March (31).
+    scenarioBrief: `A weather station records the daily duration of sunshine in minutes for a chosen month in the 1D array Sunshine[]. The 1D array MonthDays[] stores the number of days in January (31), February (28) and March (31). For example, the number of days in February is stored in MonthDays[2], and the sunshine recorded on day 12 of the chosen month is stored in Sunshine[12].
+
+The arrays Sunshine[] and MonthDays[] have already been set up and MonthDays[] populated.
+
+In this scenario, a leap year is any year exactly divisible by 4, in which case February has 29 days. Each daily sunshine reading must be between 0 and 1440 minutes inclusive.
+
+Write a program that meets the following requirements:
+• inputs a year, determines whether it is a leap year, and updates MonthDays[2] accordingly
+• inputs the name of a month ("January", "February" or "March")
+• inputs and validates the daily sunshine in minutes for every day of that month and stores the values in Sunshine[]
+• calculates the total monthly sunshine in whole hours and remaining minutes, and finds the highest daily sunshine recorded
+• outputs the year, month name, total monthly sunshine in hours and minutes, and the highest daily sunshine.`,
+    scaffoldHints: `A weather station records daily sunshine minutes in 1D array Sunshine[1:31]. 1D array MonthDays[1:3] stores days in January (31), February (28), and March (31).
 In this scenario, a leap year is a year divisible by 4 with no remainder (MOD(Year, 4) = 0), which updates MonthDays[2] to 29.
 
 Write a program that:
@@ -1562,11 +1679,26 @@ OUTPUT "Highest daily sunshine: ", MaxSun, " minutes"`,
   {
     id: 'fm-22',
     number: 22,
-    title: 'Annual Rainfall & 15-Day Drought Detector',
+    title: 'Annual Rainfall Analysis',
     paperRef: '0984/22 May/June 2026 Q10',
     allowImplicitDeclare: false,
     mandatoryStructures: ['Rainfall'],
-    scenarioBrief: `A program records and analyses daily rainfall in millimetres using 1D REAL array Rainfall[1:YearDays]. (Scaled in setup: CONSTANT YearDays <- 20; use YearDays instead of 365.)
+    scenarioBrief: `A weather station records daily rainfall in millimetres over a period of YearDays days in a 1D array Rainfall[]. For example, the rainfall recorded on day 5 is stored in Rainfall[5].
+
+Only the constant YearDays has been set up. All arrays and variables used in your program must be explicitly declared.
+
+Each daily rainfall entry must not be negative. A dry day is a day on which the recorded rainfall is 0 mm. A drought is defined as a period of 15 or more consecutive dry days.
+
+Write a program that meets the following requirements:
+• declares Rainfall[] and all other variables used, and initialises all elements of Rainfall[] to 0
+• inputs and validates the daily rainfall in millimetres for all YearDays days and stores them in Rainfall[]
+• calculates:
+  - the total rainfall in centimetres (10 mm = 1 cm), rounded to two decimal places
+  - the mean daily rainfall in millimetres, rounded to four decimal places
+  - the total number of dry days
+  - the longest run of consecutive dry days
+• outputs all four statistics and states whether there was a "drought" or "no drought".`,
+    scaffoldHints: `A program records and analyses daily rainfall in millimetres using 1D REAL array Rainfall[1:YearDays]. (Scaled in setup: CONSTANT YearDays <- 20; use YearDays instead of 365.)
 NOTE: All arrays and variables used MUST be declared with DECLARE for this question!
 
 Write a program that:

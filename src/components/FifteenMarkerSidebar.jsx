@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Circle, ChevronDown, ChevronRight, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Circle, ChevronDown, ChevronRight, Lightbulb, ShieldAlert } from 'lucide-react';
 import BriefPane, { listItemClass } from './BriefPane.jsx';
 import RequirementBadge from './RequirementBadge.jsx';
 import { markTone } from './marks.js';
@@ -15,6 +15,8 @@ export default function FifteenMarkerSidebar({
   compact,
 }) {
   const [showModel, setShowModel] = useState(false);
+  const [briefMode, setBriefMode] = useState('exam'); // 'exam' | 'scaffold'
+  const [scaffoldOpen, setScaffoldOpen] = useState(true);
   const [listOpen, setListOpen] = useState(!compact);
 
   const isComplete = (rec) => rec && (rec.passedAllScenarios || rec.totalMarks >= 12);
@@ -72,9 +74,46 @@ export default function FifteenMarkerSidebar({
       onToggleList={() => setListOpen((open) => !open)}
       list={list}
     >
-      <header>
-        <p className="text-sm text-faint">{activeQ.paperRef} · 15 marks</p>
-        <h2 className="mt-1 text-lg font-semibold leading-snug text-balance">
+      <header className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-faint">{activeQ.paperRef} · 15 marks</p>
+          {!examMode && activeQ.scaffoldHints && (
+            <div
+              role="group"
+              aria-label="Problem brief view mode"
+              className="inline-flex rounded-md border border-line bg-canvas p-0.5 text-xs"
+            >
+              <button
+                type="button"
+                aria-pressed={briefMode === 'exam'}
+                onClick={() => setBriefMode('exam')}
+                className={`rounded px-2 py-1 font-medium transition-colors ${
+                  briefMode === 'exam'
+                    ? 'bg-raised text-fg shadow-xs'
+                    : 'text-muted hover:text-fg'
+                }`}
+              >
+                Exam View
+              </button>
+              <button
+                type="button"
+                aria-pressed={briefMode === 'scaffold'}
+                onClick={() => {
+                  setBriefMode('scaffold');
+                  setScaffoldOpen(true);
+                }}
+                className={`rounded px-2 py-1 font-medium transition-colors ${
+                  briefMode === 'scaffold'
+                    ? 'bg-amber-400/15 text-amber-200 shadow-xs'
+                    : 'text-muted hover:text-fg'
+                }`}
+              >
+                Scaffolded Hints
+              </button>
+            </div>
+          )}
+        </div>
+        <h2 className="text-lg font-semibold leading-snug text-balance">
           {activeQ.number}. {activeQ.title}
         </h2>
       </header>
@@ -82,6 +121,34 @@ export default function FifteenMarkerSidebar({
       <p className="whitespace-pre-line text-sm leading-relaxed text-fg/90">
         {activeQ.scenarioBrief}
       </p>
+
+      {!examMode && briefMode === 'scaffold' && activeQ.scaffoldHints && (
+        <section className="overflow-hidden rounded-lg border border-amber-400/30 bg-amber-400/5">
+          <button
+            type="button"
+            aria-expanded={scaffoldOpen}
+            onClick={() => setScaffoldOpen((o) => !o)}
+            className="flex min-h-10 w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold tracking-wide text-amber-200 hover:bg-amber-400/10"
+          >
+            <span className="flex items-center gap-2">
+              <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+              Teacher Scaffold &amp; Data Structure Hints
+            </span>
+            {scaffoldOpen ? (
+              <ChevronDown className="h-4 w-4 shrink-0" />
+            ) : (
+              <ChevronRight className="h-4 w-4 shrink-0" />
+            )}
+          </button>
+          {scaffoldOpen && (
+            <div className="border-t border-amber-400/20 px-3 py-2.5">
+              <p className="whitespace-pre-line text-xs leading-relaxed text-fg/85">
+                {activeQ.scaffoldHints}
+              </p>
+            </div>
+          )}
+        </section>
+      )}
 
       {activeQ.mandatoryStructures?.length > 0 && (
         <section className="space-y-2">
@@ -117,7 +184,7 @@ export default function FifteenMarkerSidebar({
       {examMode ? (
         <p className="flex items-center gap-2 rounded-md bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200">
           <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Model solution locked in Exam Mode.
+          Model solution and scaffold hints locked in Exam Mode.
         </p>
       ) : (
         <section className="card overflow-hidden">

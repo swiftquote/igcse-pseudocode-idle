@@ -11,7 +11,23 @@ export const FIFTEEN_MARKERS_PART_1 = [
     paperRef: '0478/22 Feb/Mar 2023 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['TeamName', 'TeamPoints', 'LeagueSize', 'MatchNo'],
-    scenarioBrief: `The 1D array TeamName[] contains the names of teams in a sports league. The 2D array TeamPoints[] contains the points awarded for each match:
+    scenarioBrief: `The 1D array TeamName[] contains the names of teams in a sports league. The 2D array TeamPoints[] contains the points awarded for each match. The position of each team's data in the two arrays is the same. For example, the name of team 2 is stored in TeamName[2] and the points awarded for team 2's third match are stored in TeamPoints[2, 3].
+
+The points awarded for each match are:
+• 3 — away win
+• 2 — home win
+• 1 — drawn match
+• 0 — lost match
+
+The arrays TeamName[] and TeamPoints[], and the constants LeagueSize (number of teams) and MatchNo (number of matches played), have already been set up and the data stored.
+
+Write a program that meets the following requirements:
+• calculates the total points for all matches played for each team
+• counts the total number of away wins, home wins, drawn matches and lost matches for each team
+• outputs for each team: name, total points, total number of away wins, home wins, drawn matches and lost matches
+• finds and outputs the name of the team with the highest total points
+• finds and outputs the name of the team with the lowest total points.`,
+    scaffoldHints: `The 1D array TeamName[] contains the names of teams in a sports league. The 2D array TeamPoints[] contains the points awarded for each match:
 • 3 — away win
 • 2 — home win
 • 1 — drawn match
@@ -224,7 +240,20 @@ TeamPoints[3, 4] <- 0`,
     paperRef: '0478/21 May/June 2023 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Days', 'Readings', 'AverageTemp'],
-    scenarioBrief: `A 1D array Days[] stores day names, a 2D array Readings[] stores hourly Celsius temperature readings, and a 1D array AverageTemp[] stores each day's average temperature.
+    scenarioBrief: `The 1D array Days[] contains the names of the days of the week. A 2D array Readings[] is used to store 24 hourly temperatures, taken once an hour, for each of the days. A 1D array AverageTemp[] is used to store the average temperature for each day. For example, the name of day 2 is stored in Days[2], the second hourly reading for day 2 is stored in Readings[2, 2], and day 2's average temperature is stored in AverageTemp[2].
+
+The arrays Days[], Readings[] and AverageTemp[], and the constants NumDays and HoursPerDay, have already been set up.
+
+All temperatures are recorded in degrees Celsius and must be between -20.0 °C and +50.0 °C inclusive. Suitable error messages must be displayed if an out-of-range temperature is entered, and the user must be prompted to re-enter the reading.
+
+Write a program that meets the following requirements:
+• stores the names of the days (starting from "Sunday") in Days[]
+• inputs and validates all hourly temperature readings for each day and stores them in Readings[]
+• calculates and stores the average temperature for each day in AverageTemp[], rounded to one decimal place
+• calculates the overall average temperature for the period, rounded to one decimal place
+• converts each daily average and the overall average to degrees Fahrenheit, rounded to one decimal place
+• outputs the name of each day with its average temperature in Celsius and Fahrenheit, followed by the overall average in Celsius and Fahrenheit.`,
+    scaffoldHints: `A 1D array Days[] stores day names, a 2D array Readings[] stores hourly Celsius temperature readings, and a 1D array AverageTemp[] stores each day's average temperature.
 (For instant interactive testing, CONSTANT NumDays <- 3 and CONSTANT HoursPerDay <- 2 are pre-configured; use NumDays and HoursPerDay instead of hardcoded 7 and 24.)
 
 Temperatures must be between -20.0 °C and +50.0 °C inclusive.
@@ -354,11 +383,26 @@ OUTPUT "Overall Average: ", AverageWeekTemp, " C / ", ROUND(AverageWeekTemp * 9 
   {
     id: 'fm-03',
     number: 3,
-    title: 'Bank Account System with Procedures',
+    title: 'Bank Account System',
     paperRef: '0478/22 May/June 2023 Q12',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Account', 'AccDetails', 'Size'],
-    scenarioBrief: `A 2D STRING array Account[1:Size, 1:2] stores account holders' names (col 1) and passwords (col 2).
+    scenarioBrief: `A bank stores customer details in two 2D arrays. The array Account[] stores each customer's name and password. The array AccDetails[] stores each customer's current balance, overdraft limit and withdrawal limit (for example, a balance of 250.00, an overdraft limit of 100.00 allowing a balance down to -100.00, and a single withdrawal limit of 200.00).
+
+The position of each customer's data in the two arrays is the same and is used as their account ID. For example, account ID 2's details are held in Account[2, 1] (name) and Account[2, 2] (password), and in AccDetails[2, 1] (balance), AccDetails[2, 2] (overdraft limit) and AccDetails[2, 3] (withdrawal limit).
+
+The arrays Account[] and AccDetails[], and the constant Size (number of accounts), have already been set up and the data stored.
+
+Write a program that meets the following requirements:
+• inputs an account ID, name and password, checks that the account ID exists and that the name and password match the stored details, and displays a suitable error message if verification fails
+• displays a menu of actions repeatedly until the user chooses to exit:
+  1. display balance
+  2. withdraw money
+  3. deposit money
+  4. exit
+• completes actions 1, 2 and 3 using separate procedures that each receive the account ID as a parameter
+• validates deposits and withdrawals, displaying suitable error messages if a withdrawal cannot take place (for example, if the single withdrawal limit or the available overdraft limit is exceeded) or if a deposit amount is not positive.`,
+    scaffoldHints: `A 2D STRING array Account[1:Size, 1:2] stores account holders' names (col 1) and passwords (col 2).
 A 2D REAL array AccDetails[1:Size, 1:3] stores:
 • col 1: current balance (can be negative down to -overdraft limit)
 • col 2: overdraft limit (e.g. 100.00 allows balance down to -100.00)
@@ -545,11 +589,24 @@ ENDIF`,
   {
     id: 'fm-04',
     number: 4,
-    title: 'Contacts Manager & Alphabetical Bubble Sort',
+    title: 'Contacts Manager',
     paperRef: '0478/23 May/June 2023 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Contacts', 'CurrentSize'],
-    scenarioBrief: `A 2D STRING array Contacts[1:MaxContacts, 1:2] stores contact names ("Last, First" in col 1) and telephone numbers (col 2). CurrentSize tracks how many contacts are stored. (CONSTANT MaxContacts <- 10 is pre-set.)
+    scenarioBrief: `A mobile phone application stores a user's personal contacts in a 2D array Contacts[]. Each row holds a contact's name (in the format "Last, First") and their telephone number. For example, the third contact's name is stored in Contacts[3, 1] and their telephone number is stored in Contacts[3, 2]. The variable CurrentSize stores the number of contacts currently held in the array.
+
+The array Contacts[], the variable CurrentSize and the constant MaxContacts have already been set up and initialised.
+
+Write a program that meets the following requirements:
+• displays a validated menu repeatedly until the user chooses to exit:
+  1. enter new contact details
+  2. display all contact details
+  3. delete all contact details
+  4. exit
+• allows between 1 and 5 new contacts to be entered at a time, rejecting invalid quantities or entries that would exceed MaxContacts, updating CurrentSize, and keeping Contacts[] sorted in alphabetical order by name whenever two or more contacts are stored
+• displays all stored contact names and telephone numbers, or a suitable message when no contacts are stored
+• clears all stored contact details and resets CurrentSize when option 3 is chosen.`,
+    scaffoldHints: `A 2D STRING array Contacts[1:MaxContacts, 1:2] stores contact names ("Last, First" in col 1) and telephone numbers (col 2). CurrentSize tracks how many contacts are stored. (CONSTANT MaxContacts <- 10 is pre-set.)
 
 Write a menu-driven program that repeats until option 4 (exit) is entered:
 • 1 — Enter new contacts (validate 1 to 5 contacts at a time, and ensure CurrentSize + NewContacts <= MaxContacts; store entries, update CurrentSize, and bubble-sort Contacts[] alphabetically by col 1 if CurrentSize >= 2)
@@ -733,7 +790,20 @@ ENDWHILE`,
     paperRef: '0478/21 Oct/Nov 2023 Q10',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Evening'],
-    scenarioBrief: `Seats for an evening play are stored in a 2D BOOLEAN array Evening[1:MaxRow, 1:MaxColumn] where FALSE = available and TRUE = booked. (Scaled to CONSTANT MaxRow <- 4, CONSTANT MaxColumn <- 5, CONSTANT HouseFull <- 20 in setup.)
+    scenarioBrief: `A theatre uses a 2D array Evening[] to store whether each seat for an evening performance is booked or available. Each element holds TRUE if the seat is booked and FALSE if it is available. For example, the status of seat 4 in row 2 is stored in Evening[2, 4].
+
+The array Evening[] and the constants MaxRow, MaxColumn and HouseFull have already been set up and the current booking data stored.
+
+Up to 4 seats can be booked at a time. Seats are allocated sequentially in row-by-row order from the available seats.
+
+Write a program that meets the following requirements:
+• counts and outputs the number of seats already booked for the performance
+• inputs the number of seats required and validates that it is between 1 and 4 inclusive
+• checks whether enough seats are available:
+  - if all seats are already booked, outputs "House full"
+  - otherwise, if fewer seats remain than requested, outputs a message stating how many seats are left
+  - otherwise, updates Evening[] to mark the allocated seats as booked and outputs the row number and seat number for each seat allocated.`,
+    scaffoldHints: `Seats for an evening play are stored in a 2D BOOLEAN array Evening[1:MaxRow, 1:MaxColumn] where FALSE = available and TRUE = booked. (Scaled to CONSTANT MaxRow <- 4, CONSTANT MaxColumn <- 5, CONSTANT HouseFull <- 20 in setup.)
 
 Up to 4 seats can be booked at once, allocated sequentially in order from those available.
 Write a program that:
@@ -902,7 +972,24 @@ Evening[2, 2] <- TRUE`,
     paperRef: '0478/22 Oct/Nov 2023 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['WoodType', 'Price', 'Customers', 'Quotations'],
-    scenarioBrief: `A wood flooring company stores up to 100 customers in 1D array Customers[] and quotation data in 2D array Quotations[1:100, 1:5] (length, width, rounded-up whole area, wood choice index, total price).
+    scenarioBrief: `A wood flooring company calculates quotations for customers. The 1D array WoodType[] stores the three available wood types and the 1D array Price[] stores the corresponding price per square metre:
+• 1 — "Laminate" at 29.99 per square metre
+• 2 — "Pine" at 39.99 per square metre
+• 3 — "Oak" at 54.99 per square metre
+
+Customer names are stored in the 1D array Customers[] and their quotation figures (room length, room width, area required, wood choice and total price) are stored in the 2D array Quotations[]. For example, customer 1's name is stored in Customers[1] and their quotation details are stored in Quotations[1, 1] to Quotations[1, 5].
+
+The arrays WoodType[], Price[], Customers[] and Quotations[] have already been set up.
+
+Room lengths and widths must be between 1.5 and 10.0 metres inclusive. Suitable error messages must be displayed if invalid measurements or wood choices are entered.
+
+Write a program that meets the following requirements:
+• stores the wood types and prices in WoodType[] and Price[]
+• inputs a customer's name and validates the room length and width
+• calculates the room area rounded up to the next whole square metre
+• inputs and validates the customer's choice of wood (1 to 3), calculates the total price rounded to two decimal places, and stores all details in Customers[] and Quotations[]
+• outputs the customer's name, chosen wood type and total price, then asks whether to enter another customer ('Y' or 'N').`,
+    scaffoldHints: `A wood flooring company stores up to 100 customers in 1D array Customers[] and quotation data in 2D array Quotations[1:100, 1:5] (length, width, rounded-up whole area, wood choice index, total price).
 Wood options in WoodType[1:3] and Price[1:3]:
 • 1: "Laminate" — 29.99
 • 2: "Pine" — 39.99
@@ -1070,11 +1157,21 @@ ENDWHILE`,
   {
     id: 'fm-07',
     number: 7,
-    title: 'Weather Station 2D Temperature Summary',
+    title: 'Weather Station Temperature Summary',
     paperRef: '0478/23 Oct/Nov 2023 Q10',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Temperatures', 'MaxDay', 'MinDay', 'AvDay', 'MaxWeek', 'MinWeek', 'AvWeek'],
-    scenarioBrief: `A weather station records hourly temperatures for a week (Monday to Sunday) in 2D array Temperatures[1:Hours, 1:Days]. (Scaled to CONSTANT Hours <- 4, CONSTANT Days <- 7 in setup.)
+    scenarioBrief: `A weather station records hourly temperature readings in degrees Celsius for a week (Monday to Sunday) in a 2D array Temperatures[]. Each column represents one day of the week and each row represents an hourly reading. For example, the third reading on Tuesday (day 2) is stored in Temperatures[3, 2].
+
+The array Temperatures[] and the constants Hours and Days have already been set up and the data stored.
+
+The variables MaxDay, MinDay and AvDay are used for each day's maximum, minimum and average temperature. The variables MaxWeek, MinWeek and AvWeek are used for the week's overall maximum, minimum and average temperature.
+
+Write a program that meets the following requirements:
+• calculates MaxDay, MinDay and AvDay for each day of the week
+• outputs the name of each day ("Monday" to "Sunday") together with its maximum, minimum and average temperature, rounded to two decimal places
+• calculates and outputs MaxWeek, MinWeek and AvWeek for the whole week, rounded to two decimal places.`,
+    scaffoldHints: `A weather station records hourly temperatures for a week (Monday to Sunday) in 2D array Temperatures[1:Hours, 1:Days]. (Scaled to CONSTANT Hours <- 4, CONSTANT Days <- 7 in setup.)
 
 Mandatory variables:
 • MaxDay, MinDay, AvDay — daily maximum, minimum, and average
@@ -1291,7 +1388,16 @@ Temperatures[3, 2] <- 20.0`,
     paperRef: '0478/22 Feb/Mar 2024 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['StudentName', 'ScreenTime', 'ClassSize'],
-    scenarioBrief: `A class records daily screen time in minutes. 1D array StudentName[1:ClassSize] holds student names and 2D array ScreenTime[1:ClassSize, 1:WeekLength] stores daily minutes. (Pre-set: CONSTANT ClassSize <- 3, CONSTANT WeekLength <- 3.)
+    scenarioBrief: `A school class records each student's daily screen time in minutes. The 1D array StudentName[] stores the name of each student, and the 2D array ScreenTime[] stores each student's daily screen time in minutes. For example, student 2's name is stored in StudentName[2] and their screen time on day 3 is stored in ScreenTime[2, 3].
+
+The arrays StudentName[] and ScreenTime[], and the constants ClassSize and WeekLength, have already been set up and the student names stored.
+
+Write a program that meets the following requirements:
+• inputs and validates each student's daily screen time in minutes (must not be negative) and stores the values in ScreenTime[]
+• calculates each student's total screen time for the week and counts the number of days on which their screen time exceeded 300 minutes
+• outputs for each student: their name, their total weekly screen time in whole hours and remaining minutes, and the number of days with more than 300 minutes of screen time
+• calculates and outputs the class average weekly screen time in minutes, and outputs the name of the student with the lowest total weekly screen time.`,
+    scaffoldHints: `A class records daily screen time in minutes. 1D array StudentName[1:ClassSize] holds student names and 2D array ScreenTime[1:ClassSize, 1:WeekLength] stores daily minutes. (Pre-set: CONSTANT ClassSize <- 3, CONSTANT WeekLength <- 3.)
 
 Write a program that:
 • inputs and validates (>= 0) daily screen time minutes for each student and stores them in ScreenTime[]
@@ -1423,11 +1529,22 @@ OUTPUT "Lowest weekly screen time: ", LowestStudent`,
   {
     id: 'fm-09',
     number: 9,
-    title: 'Cricket League Points & Tie-Breaker',
+    title: 'Cricket League Results',
     paperRef: '0478/21 May/June 2024 Q10',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Clubs', 'Statistics', 'Points', 'Matches'],
-    scenarioBrief: `A cricket league stores club names in 1D array Clubs[1:NumClubs], match records (won, drawn, lost) in 2D array Statistics[1:NumClubs, 1:3], and total points in 1D array Points[1:NumClubs]. (Pre-set: CONSTANT NumClubs <- 3.)
+    scenarioBrief: `A cricket league stores details of its clubs in three arrays. The 1D array Clubs[] stores each club's name. The 2D array Statistics[] stores the number of matches won, drawn and lost by each club. The 1D array Points[] stores each club's total points. For example, club 2's name is stored in Clubs[2], its won, drawn and lost totals are stored in Statistics[2, 1], Statistics[2, 2] and Statistics[2, 3], and its total points are stored in Points[2].
+
+The variable Matches stores the number of matches played by every club (between 1 and 22 inclusive). Points are awarded as follows: 12 points for a win, 5 points for a draw and 0 points for a loss.
+
+The arrays Clubs[], Statistics[] and Points[], the variable Matches, and the constant NumClubs have already been set up.
+
+Write a program that meets the following requirements:
+• inputs and validates Matches
+• for each club, inputs the club's name and the number of matches won, drawn and lost, validating that each count is not negative and that the sum of won, drawn and lost equals Matches
+• calculates and stores each club's total points in Points[]
+• finds the highest points total and outputs the name, number of wins and total points for every club achieving that highest score.`,
+    scaffoldHints: `A cricket league stores club names in 1D array Clubs[1:NumClubs], match records (won, drawn, lost) in 2D array Statistics[1:NumClubs, 1:3], and total points in 1D array Points[1:NumClubs]. (Pre-set: CONSTANT NumClubs <- 3.)
 Points awarded: Win = 12 points, Draw = 5 points, Loss = 0 points.
 
 Write a program that:
@@ -1559,11 +1676,24 @@ NEXT Counter`,
   {
     id: 'fm-10',
     number: 10,
-    title: "5x5 Hidden 'X' Grid Game",
+    title: "Hidden 'X' Grid Game",
     paperRef: '0478/22 May/June 2024 Q11',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Grid'],
-    scenarioBrief: `A one-player game uses a 2D CHAR array Grid[1:5, 1:5].
+    scenarioBrief: `A one-player game uses a 5 by 5 grid stored in the 2D array Grid[]. Each element holds a single character. For example, the top-left square is Grid[1, 1] and the square in row 2, column 4 is Grid[2, 4].
+
+The array Grid[] has already been set up.
+
+At the start of the game, every square in Grid[] is cleared and the character 'X' is placed in a random square other than Grid[1, 1]. The player begins at Grid[1, 1] and is allowed up to 10 valid moves to find 'X'.
+
+On each turn, the player enters a direction: 'L' (left), 'R' (right), 'U' (up) or 'D' (down). Any move that is not a valid direction or would take the player outside the grid must be rejected with a suitable message and must not count as one of the 10 moves.
+
+Write a program that meets the following requirements:
+• clears Grid[] and places 'X' in a randomly chosen square other than Grid[1, 1]
+• repeatedly inputs and validates the player's move and updates their position in the grid
+• immediately outputs "You Win" and ends the game if the player lands on 'X' within 10 valid moves
+• outputs "You Lose" if the player uses all 10 valid moves without finding 'X'.`,
+    scaffoldHints: `A one-player game uses a 2D CHAR array Grid[1:5, 1:5].
 At the start of the game:
 • Empty all cells in Grid[] (e.g. ' ') and place 'X' in a random cell that is NOT Grid[1, 1] using RANDOM() and ROUND().
 • The player starts at Grid[1, 1] and has 10 valid moves.
@@ -1716,11 +1846,23 @@ ENDIF`,
   {
     id: 'fm-11',
     number: 11,
-    title: 'Football League Parallel Bubble Sort',
+    title: 'Football League Table',
     paperRef: '0478/23 May/June 2024 Q9',
     allowImplicitDeclare: true,
     mandatoryStructures: ['Teams', 'Results', 'Played'],
-    scenarioBrief: `A 1D array Teams[1:NumTeams] stores football team names, and a 2D INTEGER array Results[1:NumTeams, 1:4] stores: games won (col 1), drawn (col 2), lost (col 3), and points (col 4). Variable Played stores games played per team (maximum 18). (Pre-set: CONSTANT NumTeams <- 3.)
+    scenarioBrief: `A football league stores team names in the 1D array Teams[] and team results in the 2D array Results[]. Each row of Results[] holds the number of games won, games drawn, games lost and total points for the corresponding team. For example, team 2's name is stored in Teams[2], and its games won, drawn, lost and total points are stored in Results[2, 1], Results[2, 2], Results[2, 3] and Results[2, 4].
+
+The variable Played stores the number of games played by each team (between 1 and 18 inclusive). Teams receive 3 points for a win, 1 point for a draw and 0 points for a loss.
+
+The arrays Teams[] and Results[], the variable Played, and the constant NumTeams have already been set up.
+
+Write a program that meets the following requirements:
+• inputs and validates Played
+• inputs each team's name and its number of games won, drawn and lost, validating that the counts are not negative and total Played
+• calculates and stores each team's total points in Results[]
+• sorts the teams into descending order of total points so that Teams[] and Results[] remain aligned
+• outputs the name(s) of the winning team(s) (including any teams tied for first place) together with the winning points total.`,
+    scaffoldHints: `A 1D array Teams[1:NumTeams] stores football team names, and a 2D INTEGER array Results[1:NumTeams, 1:4] stores: games won (col 1), drawn (col 2), lost (col 3), and points (col 4). Variable Played stores games played per team (maximum 18). (Pre-set: CONSTANT NumTeams <- 3.)
 Points: Win = 3 points, Draw = 1 point, Loss = 0 points.
 
 Write a program that:
