@@ -1,19 +1,18 @@
 import React, { useState } from 'react';
-import {
-  Terminal,
-  ShieldAlert,
-  ShieldCheck,
-  Minus,
-  Plus,
-  Download,
-  RotateCcw,
-  Check,
-  X,
-  BookOpen,
-  Award,
-  BarChart3,
-  User,
-} from 'lucide-react';
+import { Terminal, ShieldAlert, ShieldCheck, Download, RotateCcw, MoreHorizontal } from 'lucide-react';
+
+const tabs = (core, fifteen) => [
+  { id: 'core', short: 'Challenges', long: 'Challenges', count: `${core.done}/${core.total}` },
+  {
+    id: 'fifteen',
+    short: '15-Marker Lab',
+    long: `15-Marker Past Paper Lab (${fifteen.total})`,
+    count: `${fifteen.done}/${fifteen.total}`,
+  },
+  { id: 'scratchpad', short: 'Scratchpad', long: 'Scratchpad' },
+  { id: 'leaderboard', short: 'Leaderboard', long: 'Live Leaderboard' },
+  { id: 'dashboard', short: 'Dashboard', long: 'Teacher Dashboard' },
+];
 
 export default function TopBar({
   workspace,
@@ -21,6 +20,8 @@ export default function TopBar({
   studentName,
   onChangeStudentName,
   fontSize,
+  minFont,
+  maxFont,
   onDecreaseFont,
   onIncreaseFont,
   examMode,
@@ -32,195 +33,166 @@ export default function TopBar({
   completedFifteenCount,
   totalFifteenCount,
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setConfirmReset(false);
+  };
+
+  const items = tabs(
+    { done: completedCoreCount, total: totalCoreCount },
+    { done: completedFifteenCount, total: totalFifteenCount }
+  );
+
   return (
-    <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#2d333b] bg-[#161b22] px-3.5 py-2 select-none">
-      {/* Brand */}
-      <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 shrink-0">
-          <Terminal className="h-4 w-4" />
+    <header
+      onKeyDown={(e) => e.key === 'Escape' && closeMenu()}
+      className={`hide-when-cramped @container relative z-30 select-none border-b bg-panel ${
+        examMode ? 'border-amber-400/60' : 'border-line'
+      }`}
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-1.5 @5xl:flex-nowrap">
+        <div className="flex shrink-0 items-center gap-2">
+          <Terminal className="h-5 w-5 text-accent" aria-hidden="true" />
+          <h1 className="sr-only text-sm font-semibold @lg:not-sr-only @5xl:sr-only @[100rem]:not-sr-only">
+            IGCSE Pseudocode IDLE
+          </h1>
         </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-sm font-semibold tracking-tight text-slate-100">
-              IGCSE 0478 / 0984 Pseudocode IDLE
-            </h1>
+
+        {/* Own row on iPad portrait, inline from landscape up */}
+        <nav
+          aria-label="Workspace navigation"
+          className="no-scrollbar order-last flex w-full min-w-0 gap-0.5 overflow-x-auto @5xl:order-none @5xl:w-auto @5xl:flex-1"
+        >
+          {items.map((item) => {
+            const current = workspace === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={current ? 'page' : undefined}
+                onClick={() => onSelectWorkspace(item.id)}
+                className={`flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors touch:min-h-11 ${
+                  current ? 'bg-hover text-fg' : 'text-muted hover:bg-raised hover:text-fg'
+                }`}
+              >
+                <span className="@[88rem]:hidden">{item.short}</span>
+                <span className="hidden @[88rem]:inline">{item.long}</span>
+                {item.count && (
+                  <span
+                    className="hidden font-mono text-xs text-faint @[76rem]:inline"
+                    title="Completed"
+                  >
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <div role="group" aria-label="Text size" className="flex items-center">
+            <button
+              type="button"
+              onClick={onDecreaseFont}
+              disabled={fontSize <= minFont}
+              className="btn rounded-r-none text-xs"
+              aria-label="Smaller text"
+              title="Smaller text"
+            >
+              A-
+            </button>
+            <span className="hidden min-w-9 text-center font-mono text-xs text-muted @3xl:inline">
+              {fontSize}
+            </span>
+            <button
+              type="button"
+              onClick={onIncreaseFont}
+              disabled={fontSize >= maxFont}
+              className="btn rounded-l-none text-base"
+              aria-label="Larger text"
+              title="Larger text, for projecting to a class"
+            >
+              A+
+            </button>
           </div>
-          <p className="text-[10px] text-slate-400 hidden xl:block">
-            2026–2028 AST Interpreter &amp; Paper 2 Exam Platform
-          </p>
+
+          <button
+            type="button"
+            aria-pressed={examMode}
+            onClick={onToggleExamMode}
+            className={`btn ${
+              examMode ? 'border-amber-400/60 bg-amber-400/15 text-amber-200' : ''
+            }`}
+            title="Exam Mode hides tips, model solutions and keyword suggestions"
+          >
+            {examMode ? <ShieldAlert className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
+            <span className="hidden @2xl:inline">{examMode ? 'Exam Mode on' : 'Exam Mode'}</span>
+            <span className="@2xl:hidden">Exam</span>
+          </button>
+
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-label="Student and progress menu"
+            onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
+            className="btn px-2"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
-      {/* Primary Workspace Navigation (Semantic <nav> per modern-web-guidance) */}
-      <nav
-        aria-label="Workspace navigation"
-        className="flex items-center gap-1 rounded-lg border border-[#2d333b] bg-[#0d1117] p-1"
-      >
-        <button
-          type="button"
-          aria-current={workspace === 'core' ? 'page' : undefined}
-          onClick={() => onSelectWorkspace('core')}
-          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-            workspace === 'core'
-              ? 'bg-sky-500/20 text-sky-200 border border-sky-500/40'
-              : 'text-slate-400 hover:text-slate-200 border border-transparent'
-          }`}
-        >
-          <BookOpen className="h-3.5 w-3.5 text-sky-400" />
-          <span>Core Skills</span>
-          <span className="rounded bg-[#161b22] px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-            {completedCoreCount}/{totalCoreCount}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          aria-current={workspace === 'fifteen' ? 'page' : undefined}
-          onClick={() => onSelectWorkspace('fifteen')}
-          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-            workspace === 'fifteen'
-              ? 'bg-amber-500/20 text-amber-100 border border-amber-500/40'
-              : 'text-slate-400 hover:text-slate-200 border border-transparent'
-          }`}
-        >
-          <Award className="h-3.5 w-3.5 text-amber-400" />
-          <span>Paper 2: 15-Marker Lab</span>
-          <span className="rounded bg-[#161b22] px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
-            {completedFifteenCount}/{totalFifteenCount}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          aria-current={workspace === 'dashboard' ? 'page' : undefined}
-          onClick={() => onSelectWorkspace('dashboard')}
-          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-            workspace === 'dashboard'
-              ? 'bg-emerald-500/20 text-emerald-100 border border-emerald-500/40'
-              : 'text-slate-400 hover:text-slate-200 border border-transparent'
-          }`}
-        >
-          <BarChart3 className="h-3.5 w-3.5 text-emerald-400" />
-          <span className="hidden sm:inline">Teacher &amp; Leaderboard</span>
-          <span className="sm:hidden">Board</span>
-        </button>
-      </nav>
-
-      {/* Right Controls */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {/* Student / Candidate Name Input */}
-        <div
-          className="hidden md:flex items-center gap-1.5 rounded-md border border-[#2d333b] bg-[#0d1117] px-2 py-1"
-          title="Student name synced with Leaderboard and Export .json"
-        >
-          <User className="h-3.5 w-3.5 text-sky-400 shrink-0" />
-          <input
-            type="text"
-            value={studentName}
-            onChange={(e) => onChangeStudentName(e.target.value)}
-            placeholder="Student Name"
-            aria-label="Student name"
-            className="w-28 bg-transparent text-xs text-slate-200 outline-none placeholder:text-slate-500"
-          />
-        </div>
-
-        {/* Font Size Toggle */}
-        <div
-          className="flex items-center rounded-md border border-[#2d333b] bg-[#0d1117] overflow-hidden"
-          title="Adjust editor & console font size for classroom projection"
-        >
-          <button
-            type="button"
-            onClick={onDecreaseFont}
-            disabled={fontSize <= 12}
-            className="px-1.5 py-1.5 text-slate-300 hover:bg-[#21262d] hover:text-white disabled:opacity-40 transition-colors"
-            aria-label="Decrease font size"
+      {menuOpen && (
+        <>
+          <div className="fixed inset-0" onClick={closeMenu} aria-hidden="true" />
+          <div
+            className="absolute right-3 top-full mt-1 w-72 space-y-1 rounded-lg border border-line-strong bg-raised p-2 shadow-xl shadow-black/40"
           >
-            <Minus className="h-3.5 w-3.5" />
-          </button>
-          <span className="px-1.5 text-[11px] font-mono text-slate-300 border-x border-[#2d333b]">
-            {fontSize}px
-          </span>
-          <button
-            type="button"
-            onClick={onIncreaseFont}
-            disabled={fontSize >= 24}
-            className="px-1.5 py-1.5 text-slate-300 hover:bg-[#21262d] hover:text-white disabled:opacity-40 transition-colors"
-            aria-label="Increase font size"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        {/* Exam Mode Toggle */}
-        <button
-          type="button"
-          onClick={onToggleExamMode}
-          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium border transition-colors ${
-            examMode
-              ? 'bg-amber-500/20 text-amber-200 border-amber-500/50 hover:bg-amber-500/30'
-              : 'bg-[#0d1117] text-slate-300 border-[#2d333b] hover:bg-[#21262d] hover:text-white'
-          }`}
-          title="Exam Mode hides Examiner Tips, Model Solutions, and keyword autocomplete"
-        >
-          {examMode ? (
-            <ShieldAlert className="h-3.5 w-3.5 text-amber-400" />
-          ) : (
-            <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
-          )}
-          <span className="hidden sm:inline">{examMode ? 'Exam Mode: ON' : 'Exam Mode'}</span>
-        </button>
-
-        {/* Export JSON */}
-        <button
-          type="button"
-          onClick={onExportProgress}
-          className="flex items-center gap-1 rounded-md bg-[#0d1117] px-2.5 py-1.5 text-xs font-medium text-slate-300 border border-[#2d333b] hover:bg-[#21262d] hover:text-white transition-colors"
-          title="Export completed challenges, 15-marker scores, and drafts as JSON"
-        >
-          <Download className="h-3.5 w-3.5 text-sky-400" />
-          <span className="hidden lg:inline">Export .json</span>
-        </button>
-
-        {/* Reset Progress */}
-        {!confirmReset ? (
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            className="flex items-center gap-1 rounded-md bg-[#0d1117] px-2 py-1.5 text-xs font-medium text-slate-300 border border-[#2d333b] hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/40 transition-colors"
-            title="Reset all progress and saved drafts"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-        ) : (
-          <div className="flex items-center gap-1 rounded-md bg-rose-500/15 border border-rose-500/40 px-2 py-1 text-xs">
-            <span className="text-rose-200 font-medium">Reset?</span>
+            <label className="block px-2 pb-2 pt-1 text-sm text-muted">
+              Student name
+              <input
+                type="text"
+                value={studentName}
+                onChange={(e) => onChangeStudentName(e.target.value)}
+                autoComplete="off"
+                className="mt-1 h-11 w-full rounded-md border border-line-strong bg-canvas px-3 text-fg"
+              />
+            </label>
             <button
               type="button"
               onClick={() => {
-                onResetProgress();
-                setConfirmReset(false);
+                onExportProgress();
+                closeMenu();
               }}
-              className="rounded p-0.5 text-emerald-300 hover:bg-emerald-500/20"
-              title="Confirm reset"
-              aria-label="Confirm reset progress"
+              className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-sm hover:bg-hover"
             >
-              <Check className="h-3.5 w-3.5" />
+              <Download className="h-4 w-4 text-muted" />
+              Export progress (.json)
             </button>
             <button
               type="button"
-              onClick={() => setConfirmReset(false)}
-              className="rounded p-0.5 text-slate-300 hover:bg-slate-700"
-              title="Cancel reset"
-              aria-label="Cancel reset progress"
+              onClick={() => {
+                if (!confirmReset) {
+                  setConfirmReset(true);
+                  return;
+                }
+                onResetProgress();
+                closeMenu();
+              }}
+              className={`flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm ${
+                confirmReset ? 'bg-rose-500/20 font-semibold text-rose-200' : 'hover:bg-hover'
+              }`}
             >
-              <X className="h-3.5 w-3.5" />
+              <RotateCcw className="h-4 w-4 shrink-0" />
+              {confirmReset ? 'Delete all work and scores?' : 'Reset all progress'}
             </button>
           </div>
-        )}
-      </div>
+        </>
+      )}
     </header>
   );
 }

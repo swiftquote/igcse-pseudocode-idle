@@ -9,7 +9,6 @@ import {
   Sparkles,
   ArrowRight,
   Trash2,
-  FlaskConical,
 } from 'lucide-react';
 import ExaminerReportCard from './ExaminerReportCard.jsx';
 
@@ -28,16 +27,16 @@ function Array2DPreview({ arr }) {
   }
   return (
     <div className="mt-1.5 overflow-x-auto">
-      <table className="code-font text-[11px] border-collapse">
+      <table className="code-font text-xs border-collapse">
         <thead>
           <tr>
-            <th className="px-1.5 py-0.5 text-slate-500 border border-[#2d333b] bg-[#0d1117]">
+            <th className="px-1.5 py-0.5 text-faint border border-line bg-canvas">
               r\c
             </th>
             {rows[0]?.cols.map((_, ci) => (
               <th
                 key={ci}
-                className="px-2 py-0.5 text-sky-400 border border-[#2d333b] bg-[#0d1117]"
+                className="px-2 py-0.5 text-accent border border-line bg-canvas"
               >
                 {d2.low + ci}
               </th>
@@ -47,13 +46,13 @@ function Array2DPreview({ arr }) {
         <tbody>
           {rows.map(({ r, cols }) => (
             <tr key={r}>
-              <th className="px-1.5 py-0.5 text-sky-400 border border-[#2d333b] bg-[#0d1117]">
+              <th className="px-1.5 py-0.5 text-accent border border-line bg-canvas">
                 {r}
               </th>
               {cols.map((val, ci) => (
                 <td
                   key={ci}
-                  className="px-2 py-0.5 text-center text-emerald-300 border border-[#2d333b] bg-[#161b22]"
+                  className="px-2 py-0.5 text-center text-fg border border-line bg-panel"
                 >
                   {val === '' ? '·' : typeof val === 'boolean' ? (val ? 'T' : 'F') : String(val)}
                 </td>
@@ -62,6 +61,94 @@ function Array2DPreview({ arr }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+const STATUS = {
+  ready: { label: 'Ready', tone: 'text-faint' },
+  running: { label: 'Paused', tone: 'text-amber-300' },
+  waiting_input: { label: 'Waiting for INPUT', tone: 'text-accent' },
+  finished: { label: 'Finished', tone: 'text-emerald-300' },
+  error: { label: 'Error', tone: 'text-rose-300' },
+};
+
+function TestResult({ result }) {
+  return (
+    <li className="p-3 text-sm">
+      <div className="flex items-start gap-2">
+        {result.passed ? (
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-label="Passed" />
+        ) : (
+          <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-label="Failed" />
+        )}
+        <span className="flex-1 font-medium">{result.name}</span>
+        <span className="text-xs text-faint">{result.category}</span>
+      </div>
+      <dl className="code-font mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pl-6 text-xs">
+        <dt className="text-faint">Input</dt>
+        <dd className="break-words">{result.inputs.join(', ') || '(none)'}</dd>
+        <dt className="text-faint">Expected</dt>
+        <dd className="break-words">{result.expected.join(' | ')}</dd>
+        {!result.passed && (
+          <>
+            <dt className="text-faint">Actual</dt>
+            <dd className="break-words text-rose-300">
+              {result.error || result.actual.join(' | ') || '(no output)'}
+            </dd>
+          </>
+        )}
+      </dl>
+    </li>
+  );
+}
+
+function TestSuite({ report, onSubmit, hasNext, onGoNext }) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-1.5">
+        <h2 className="text-sm font-semibold">Tests</h2>
+        <button type="button" onClick={onSubmit} className="btn btn-primary">
+          <Sparkles className="h-4 w-4" />
+          Submit &amp; check
+        </button>
+      </div>
+
+      <div className="ide-scroller min-h-0 flex-1 overflow-y-auto p-4" aria-live="polite">
+        {!report ? (
+          <p className="text-sm leading-relaxed text-muted">
+            <strong className="font-semibold text-fg">Submit &amp; check</strong> runs your program
+            against 4 tests covering normal, boundary and erroneous data.
+          </p>
+        ) : (
+          <div className="mx-auto max-w-3xl space-y-4">
+            {report.passedAll ? (
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-400/40 bg-emerald-500/10 p-3">
+                <p className="font-semibold text-emerald-200">Challenge passed</p>
+                {hasNext && (
+                  <button type="button" onClick={onGoNext} className="btn btn-run">
+                    Next
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="rounded-lg border border-amber-400/40 bg-amber-500/10 p-3 text-sm leading-relaxed text-amber-100">
+                {report.syntaxError
+                  ? `Syntax error on line ${report.syntaxError.line}: ${report.syntaxError.message}`
+                  : 'Not there yet. Check the failed tests below and the requirements in the brief.'}
+              </p>
+            )}
+            {report.testResults.length > 0 && (
+              <ul className="card divide-y divide-line">
+                {report.testResults.map((result, idx) => (
+                  <TestResult key={idx} result={result} />
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -78,6 +165,7 @@ export default function ExecutionPanel({
   onSubmitAndCheck,
   testReport,
   fifteenReport,
+  requirements,
   onGradeFifteenMarker,
   onRunSampleScenario,
   hasNextChallenge,
@@ -85,20 +173,27 @@ export default function ExecutionPanel({
 }) {
   const [inputValue, setInputValue] = useState('');
   const inputRef = useRef(null);
-  const consoleEndRef = useRef(null);
+  const consoleRef = useRef(null);
 
   const isWaitingInput = sessionState.status === 'waiting_input';
+  const isIdle = sessionState.status === 'ready';
+  const status = STATUS[sessionState.status] ?? STATUS.ready;
+
+  // A finished report gets the room until the program is run again.
+  const hasReport = isFifteenMarkerMode ? fifteenReport : !isScratchpad && testReport;
+  const consoleSize = isScratchpad
+    ? 'flex-1'
+    : hasReport && isIdle
+    ? 'h-24 shrink-0'
+    : 'h-[45%] shrink-0';
 
   useEffect(() => {
-    if (isWaitingInput && inputRef.current) {
-      inputRef.current.focus();
-    }
+    if (isWaitingInput) inputRef.current?.focus();
   }, [isWaitingInput, sessionState.pendingInput]);
 
   useEffect(() => {
-    if (consoleEndRef.current) {
-      consoleEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    const el = consoleRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [sessionState.outputs.length, sessionState.error, isWaitingInput]);
 
   const handleInputSubmit = (e) => {
@@ -107,56 +202,20 @@ export default function ExecutionPanel({
     setInputValue('');
   };
 
-  const statusBadge = () => {
-    switch (sessionState.status) {
-      case 'running':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-            Stepping · Line {sessionState.currentLine}
-          </span>
-        );
-      case 'waiting_input':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 border border-sky-500/40 px-2 py-0.5 text-[10px] font-semibold text-sky-300 animate-pulse">
-            Waiting for INPUT
-          </span>
-        );
-      case 'finished':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-            Finished ({sessionState.steps} steps)
-          </span>
-        );
-      case 'error':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
-            Error
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 border border-[#2d333b] px-2 py-0.5 text-[10px] font-medium text-slate-400">
-            Idle
-          </span>
-        );
-    }
-  };
-
   return (
-    <aside className="flex h-full flex-col border-l border-[#2d333b] bg-[#161b22] overflow-hidden">
-      {/* Accessible Tablist (styled via [aria-selected="true"]::after border underline) */}
-      <div className="flex items-center justify-between border-b border-[#2d333b] px-2.5 gap-2">
-        <div className="flex items-center gap-1" role="tablist" aria-label="Execution views">
+    <aside aria-label="Console and marking" className="flex h-full flex-col bg-panel">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-2">
+        <div className="flex" role="tablist" aria-label="Execution views">
           <button
             type="button"
             id="exec-console-tab"
             role="tab"
             aria-selected={activeTab === 'console'}
             onClick={() => onSelectTab('console')}
-            className="ide-tab flex items-center gap-1.5 px-2.5 py-2.5 text-xs font-medium transition-colors"
+            className="ide-tab flex min-h-11 items-center whitespace-nowrap gap-1.5 px-2.5 text-sm font-medium"
           >
-            <TerminalIcon className="h-3.5 w-3.5" />
-            <span>{isFifteenMarkerMode ? 'Console & Examiner' : 'Console & Tests'}</span>
+            <TerminalIcon className="h-4 w-4" aria-hidden="true" />
+            Console
           </button>
           <button
             type="button"
@@ -164,19 +223,16 @@ export default function ExecutionPanel({
             role="tab"
             aria-selected={activeTab === 'trace'}
             onClick={() => onSelectTab('trace')}
-            className="ide-tab flex items-center gap-1.5 px-2.5 py-2.5 text-xs font-medium transition-colors"
+            className="ide-tab flex min-h-11 items-center whitespace-nowrap gap-1.5 px-2.5 text-sm font-medium"
           >
-            <Table2 className="h-3.5 w-3.5" />
-            <span>Trace &amp; Watch</span>
-            {sessionState.trace.length > 0 && (
-              <span className="rounded-full bg-emerald-500/20 px-1.5 text-[10px] font-mono text-emerald-300">
-                {sessionState.trace.length}
-              </span>
-            )}
+            <Table2 className="h-4 w-4" aria-hidden="true" />
+            Trace table
           </button>
         </div>
-
-        <div className="flex items-center gap-1.5">{statusBadge()}</div>
+        <span className={`truncate pr-1 text-sm font-medium ${status.tone}`} role="status">
+          {status.label}
+          {sessionState.status === 'running' && ` at line ${sessionState.currentLine}`}
+        </span>
       </div>
 
       {/* Tab Panel 1: Console & Grader */}
@@ -184,249 +240,112 @@ export default function ExecutionPanel({
         role="tabpanel"
         aria-labelledby="exec-console-tab"
         hidden={activeTab !== 'console'}
-        className="flex flex-1 flex-col overflow-hidden"
+        className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex flex-col flex-1 min-h-[150px] overflow-hidden border-b border-[#2d333b]">
-          <div className="flex items-center justify-between bg-[#0d1117]/80 px-3 py-1.5 border-b border-[#2d333b]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Interactive Console
-            </span>
-            <button
-              type="button"
-              onClick={onClearConsole}
-              className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-300"
-              title="Clear console output"
-            >
-              <Trash2 className="h-3 w-3" />
-              Clear
-            </button>
-          </div>
-
+        <div className={`relative flex min-h-0 flex-col border-b border-line ${consoleSize}`}>
           <div
-            className="ide-scroller code-font flex-1 overflow-y-auto bg-[#0d1117] p-3 space-y-1.5"
-            style={{ fontSize: `${Math.max(12, fontSize - 1)}px` }}
+            ref={consoleRef}
+            className="ide-scroller code-font flex-1 space-y-1 overflow-y-auto bg-canvas p-3 pr-14"
+            style={{ fontSize: `${fontSize}px` }}
           >
-            {sessionState.outputs.length === 0 &&
-              !sessionState.error &&
-              !isWaitingInput &&
-              sessionState.status === 'ready' && (
-                <div className="text-slate-500 text-xs font-sans">
-                  Click <strong className="text-emerald-400">Run</strong> or{' '}
-                  <strong className="text-sky-400">Step</strong> to execute interactively
-                  {isFifteenMarkerMode ? ', or click Grade /15 below.' : '.'}
-                </div>
-              )}
+            {isIdle && !sessionState.error && (
+              <p className="font-sans text-sm text-faint">Program output appears here.</p>
+            )}
 
-            {sessionState.warnings?.length > 0 &&
-              sessionState.warnings.map((w, idx) => (
-                <div
-                  key={`warn-${idx}`}
-                  className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-sans text-[11px] text-amber-200"
-                >
-                  Note: {w}
-                </div>
-              ))}
+            {sessionState.warnings?.map((w, idx) => (
+              <p key={`warn-${idx}`} className="font-sans text-sm text-amber-200">
+                Note: {w}
+              </p>
+            ))}
 
             {sessionState.outputs.map((line, idx) => (
-              <div key={idx} className="flex items-start gap-2 text-emerald-300 break-words">
-                <span className="select-none text-slate-600">&gt;</span>
-                <span className="whitespace-pre-wrap">{line}</span>
+              <div key={idx} className="whitespace-pre-wrap break-words">
+                {line}
               </div>
             ))}
 
-            {/* Inline INPUT prompt */}
             {isWaitingInput && sessionState.pendingInput && (
               <form
                 onSubmit={handleInputSubmit}
-                className="mt-2 rounded-md border border-sky-500/50 bg-sky-500/10 p-2.5 space-y-2"
+                className="-mr-11 mt-2 space-y-2 rounded-lg border border-accent/60 bg-accent/10 p-3"
               >
-                <div className="flex items-center justify-between text-xs font-sans text-sky-200">
+                <label
+                  htmlFor="program-input"
+                  className="flex items-baseline justify-between gap-2 text-sm"
+                >
                   <span>
-                    <strong className="code-font text-sky-300">INPUT</strong>{' '}
-                    <span className="code-font font-semibold">
-                      {sessionState.pendingInput.targetName}
-                    </span>
+                    <span className="text-accent">INPUT</span> {sessionState.pendingInput.targetName}
                   </span>
-                  <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-mono text-sky-300">
-                    {sessionState.pendingInput.dataType}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-muted">{sessionState.pendingInput.dataType}</span>
+                </label>
+                <div className="flex gap-2">
                   <input
+                    id="program-input"
                     ref={inputRef}
                     type="text"
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
-                    placeholder={`Enter ${sessionState.pendingInput.dataType} value...`}
-                    className="code-font flex-1 rounded border border-sky-500/40 bg-[#0d1117] px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-sky-400"
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="send"
+                    className="h-11 min-w-0 flex-1 rounded-md border border-line-strong bg-canvas px-3"
                   />
-                  <button
-                    type="submit"
-                    className="flex items-center gap-1 rounded bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-sans font-semibold text-white transition-colors"
-                  >
-                    <CornerDownLeft className="h-3.5 w-3.5" />
-                    Send
+                  <button type="submit" className="btn btn-primary h-11 font-sans">
+                    <CornerDownLeft className="h-4 w-4" />
+                    Enter
                   </button>
                 </div>
               </form>
             )}
 
-            {/* Error Display */}
             {sessionState.error && (
-              <div className="mt-2 rounded-md border border-rose-500/40 bg-rose-500/10 p-3 font-sans text-xs text-rose-200 space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold text-rose-300">
-                  <AlertTriangle className="h-4 w-4 shrink-0" />
-                  <span>
-                    {sessionState.error.kind || 'Error'}
-                    {sessionState.error.line ? ` (Line ${sessionState.error.line})` : ''}
-                  </span>
-                </div>
-                <p className="leading-relaxed text-rose-100/90">{sessionState.error.message}</p>
+              <div
+                role="alert"
+                className="-mr-11 mt-2 rounded-lg border border-rose-400/50 bg-rose-500/10 p-3 font-sans text-sm"
+              >
+                <p className="flex items-center gap-1.5 font-semibold text-rose-200">
+                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {sessionState.error.kind || 'Error'}
+                  {sessionState.error.line ? ` on line ${sessionState.error.line}` : ''}
+                </p>
+                <p className="mt-1 leading-relaxed">{sessionState.error.message}</p>
               </div>
             )}
-
-            <div ref={consoleEndRef} />
           </div>
+
+          {!isIdle && !isWaitingInput && !sessionState.error && (
+            <button
+              type="button"
+              onClick={onClearConsole}
+              className="btn btn-quiet absolute right-1 top-1 px-2"
+              title="Clear console"
+              aria-label="Clear console"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
-        {/* Bottom Half: 15-Marker Examiner Report Card OR Core Automated Test Suite */}
         {isFifteenMarkerMode ? (
           <ExaminerReportCard
             report={fifteenReport}
+            requirements={requirements}
             onGrade={onGradeFifteenMarker}
             onRunSampleScenario={onRunSampleScenario}
             hasNext={hasNextChallenge}
             onGoNext={onGoNextChallenge}
           />
-        ) : !isScratchpad ? (
-          <div className="flex flex-col flex-[1.15] overflow-hidden bg-[#161b22]">
-            <div className="flex items-center justify-between border-b border-[#2d333b] px-3 py-2">
-              <span className="text-xs font-semibold text-slate-200">
-                Automated Test Suite (4 Cases)
-              </span>
-              <button
-                type="button"
-                onClick={onSubmitAndCheck}
-                className="flex items-center gap-1.5 rounded-md bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors shadow-sm"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Submit &amp; Check</span>
-              </button>
-            </div>
-
-            <div className="ide-scroller flex-1 overflow-y-auto p-3 space-y-2.5">
-              {!testReport ? (
-                <div className="rounded-md border border-dashed border-[#2d333b] bg-[#0d1117]/50 p-4 text-center text-xs text-slate-400">
-                  Click <strong className="text-sky-300">Submit &amp; Check</strong> to run 4
-                  automated Cambridge test cases (Normal, Boundary &amp; Erroneous data) against
-                  your solution.
-                </div>
-              ) : (
-                <>
-                  {testReport.passedAll ? (
-                    <div className="rounded-md border border-emerald-500/40 bg-emerald-500/15 p-3 text-xs text-emerald-100 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
-                        <div>
-                          <div className="font-semibold text-emerald-300">
-                            Challenge Passed! (4/4 Tests)
-                          </div>
-                          <div className="text-[11px] text-emerald-200/80">
-                            All outputs &amp; Cambridge syntax constraints verified.
-                          </div>
-                        </div>
-                      </div>
-                      {hasNextChallenge && (
-                        <button
-                          type="button"
-                          onClick={onGoNextChallenge}
-                          className="flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-white shrink-0 transition-colors"
-                        >
-                          Next
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200">
-                      {testReport.syntaxError
-                        ? `Syntax Error on Line ${testReport.syntaxError.line}: ${testReport.syntaxError.message}`
-                        : 'Some test cases or constraints did not pass yet. Inspect the results below.'}
-                    </div>
-                  )}
-
-                  <div className="space-y-2">
-                    {testReport.testResults.map((tr, idx) => (
-                      <div
-                        key={idx}
-                        className={`rounded-md border p-2.5 text-xs ${
-                          tr.passed
-                            ? 'border-emerald-500/30 bg-emerald-500/5'
-                            : 'border-rose-500/30 bg-rose-500/5'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <div className="flex items-center gap-1.5 font-medium text-slate-200">
-                            {tr.passed ? (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                            ) : (
-                              <XCircle className="h-4 w-4 text-rose-400 shrink-0" />
-                            )}
-                            <span>{tr.name}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="rounded bg-[#0d1117] border border-[#2d333b] px-1.5 py-0.5 text-[10px] text-slate-400">
-                              {tr.category}
-                            </span>
-                            <span
-                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                                tr.passed
-                                  ? 'bg-emerald-500/20 text-emerald-300'
-                                  : 'bg-rose-500/20 text-rose-300'
-                              }`}
-                            >
-                              {tr.passed ? 'PASS' : 'FAIL'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="code-font text-[11px] space-y-1 text-slate-400">
-                          <div>
-                            <span className="text-slate-500">Input: </span>
-                            <span className="text-slate-300">[{tr.inputs.join(', ')}]</span>
-                          </div>
-                          <div>
-                            <span className="text-slate-500">Expected: </span>
-                            <span className="text-emerald-300">{tr.expected.join(' | ')}</span>
-                          </div>
-                          {!tr.passed && (
-                            <div>
-                              <span className="text-slate-500">Actual: </span>
-                              <span className="text-rose-300">
-                                {tr.error
-                                  ? tr.error
-                                  : tr.actual.length > 0
-                                  ? tr.actual.join(' | ')
-                                  : '(no output)'}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
         ) : (
-          <div className="p-3 bg-[#161b22] text-xs text-slate-400 flex items-center gap-2">
-            <FlaskConical className="h-4 w-4 text-emerald-400 shrink-0" />
-            <span>
-              Scratchpad Mode: Automated grading is disabled. Switch to Core Skills or 15-Marker Lab
-              to run automated checks.
-            </span>
-          </div>
+          !isScratchpad && (
+            <TestSuite
+              report={testReport}
+              onSubmit={onSubmitAndCheck}
+              hasNext={hasNextChallenge}
+              onGoNext={onGoNextChallenge}
+            />
+          )
         )}
       </div>
 
@@ -437,13 +356,13 @@ export default function ExecutionPanel({
         hidden={activeTab !== 'trace'}
         className="flex flex-1 flex-col overflow-hidden"
       >
-        <div className="border-b border-[#2d333b] p-3 max-h-[42%] overflow-y-auto ide-scroller">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+        <div className="border-b border-line p-3 max-h-[42%] overflow-y-auto ide-scroller">
+          <div className="section-label mb-2">
             Variable Watch ({sessionState.variables.length})
           </div>
 
           {sessionState.variables.length === 0 ? (
-            <div className="text-xs text-slate-500">
+            <div className="text-sm text-muted">
               Run or Step through your code to inspect live variable &amp; array values.
             </div>
           ) : (
@@ -451,29 +370,29 @@ export default function ExecutionPanel({
               {sessionState.variables.map((v, idx) => (
                 <div
                   key={`${v.scope}-${v.name}-${idx}`}
-                  className="rounded-md border border-[#2d333b] bg-[#0d1117] px-2.5 py-2 text-xs"
+                  className="rounded-md border border-line bg-canvas px-2.5 py-2 text-sm"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="code-font font-semibold text-sky-300 truncate">
+                      <span className="code-font font-semibold text-accent truncate">
                         {v.name}
                       </span>
                       {v.isConst && (
-                        <span className="rounded bg-violet-500/20 px-1 py-0.5 text-[9px] font-bold text-violet-300">
+                        <span className="rounded bg-violet-500/20 px-1 py-0.5 text-xs font-bold text-violet-300">
                           CONST
                         </span>
                       )}
                       {v.scope !== 'Global' && (
-                        <span className="rounded bg-amber-500/15 px-1 py-0.5 text-[9px] font-mono text-amber-300">
+                        <span className="rounded bg-amber-500/15 px-1 py-0.5 text-xs font-mono text-amber-300">
                           {v.scope}
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                    <span className="text-xs font-mono text-faint shrink-0">
                       {v.dataType}
                     </span>
                   </div>
-                  <div className="code-font mt-1 text-emerald-300 break-all text-[11px]">
+                  <div className="code-font mt-1 text-fg break-all text-sm">
                     {v.formatted}
                   </div>
                   {v.value &&
@@ -488,16 +407,16 @@ export default function ExecutionPanel({
 
         <div className="flex flex-1 flex-col overflow-hidden p-3">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Auto Trace Table (Cambridge Paper 2 Style)
+            <span className="section-label">
+              Auto Trace Table
             </span>
-            <span className="text-[10px] font-mono text-slate-500">
+            <span className="text-xs font-mono text-faint">
               {sessionState.trace.length} rows
             </span>
           </div>
 
           {sessionState.trace.length === 0 ? (
-            <div className="rounded-md border border-dashed border-[#2d333b] bg-[#0d1117]/50 p-4 text-center text-xs text-slate-500">
+            <div className="text-sm text-muted">
               Every assignment, INPUT, loop update, and OUTPUT is automatically recorded here.
             </div>
           ) : (
@@ -505,14 +424,14 @@ export default function ExecutionPanel({
               tabIndex={0}
               role="region"
               aria-label="Live Cambridge Trace Table"
-              className="trace-table-wrapper ide-scroller flex-1 rounded-md border border-[#2d333b] bg-[#0d1117]"
+              className="trace-table-wrapper ide-scroller flex-1 rounded-md border border-line bg-canvas"
             >
-              <table className="trace-table code-font text-[11px]">
+              <table className="trace-table code-font text-sm">
                 <thead>
-                  <tr className="bg-[#1f2631] text-slate-300">
+                  <tr className="bg-hover text-fg">
                     <th
                       scope="col"
-                      className="border-b border-r border-[#2d333b] px-2 py-1.5 text-left font-semibold text-slate-400"
+                      className="border-b border-r border-line px-2 py-1.5 text-left font-semibold text-muted"
                     >
                       Line
                     </th>
@@ -520,14 +439,14 @@ export default function ExecutionPanel({
                       <th
                         key={col}
                         scope="col"
-                        className="border-b border-r border-[#2d333b] px-2 py-1.5 text-left font-semibold text-sky-300 whitespace-nowrap"
+                        className="border-b border-r border-line px-2 py-1.5 text-left font-semibold text-accent whitespace-nowrap"
                       >
                         {col}
                       </th>
                     ))}
                     <th
                       scope="col"
-                      className="border-b border-[#2d333b] px-2 py-1.5 text-left font-semibold text-emerald-300 whitespace-nowrap"
+                      className="border-b border-line px-2 py-1.5 text-left font-semibold text-fg whitespace-nowrap"
                     >
                       OUTPUT
                     </th>
@@ -535,10 +454,10 @@ export default function ExecutionPanel({
                 </thead>
                 <tbody>
                   {sessionState.trace.slice(0, 400).map((row, idx) => (
-                    <tr key={idx} className="hover:bg-[#161b22] border-b border-[#2d333b]/60">
+                    <tr key={idx} className="hover:bg-panel border-b border-line">
                       <th
                         scope="row"
-                        className="border-b border-r border-[#2d333b]/70 bg-[#11161d] px-2 py-1 text-left font-normal text-slate-400"
+                        className="border-b border-r border-line bg-panel px-2 py-1 text-left font-normal text-muted"
                       >
                         {row.line}
                       </th>
@@ -548,17 +467,17 @@ export default function ExecutionPanel({
                         return (
                           <td
                             key={col}
-                            className={`border-b border-r border-[#2d333b]/70 px-2 py-1 whitespace-nowrap ${
+                            className={`border-b border-r border-line px-2 py-1 whitespace-nowrap ${
                               isChanged
-                                ? 'bg-sky-500/20 text-sky-200 font-bold'
-                                : 'text-slate-300'
+                                ? 'bg-accent/20 text-accent font-bold'
+                                : 'text-fg'
                             }`}
                           >
                             {val !== undefined ? val : ''}
                           </td>
                         );
                       })}
-                      <td className="border-b border-[#2d333b]/70 px-2 py-1 whitespace-nowrap text-emerald-300">
+                      <td className="border-b border-line px-2 py-1 whitespace-nowrap text-fg">
                         {row.output ?? ''}
                       </td>
                     </tr>

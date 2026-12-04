@@ -8,6 +8,14 @@ import {
   createDeterministicRandom,
 } from './engine/fifteenMarkerGrader.js';
 import { PseudocodeError } from './engine/lexer.js';
+import Workspace from './components/Workspace.jsx';
+import {
+  MAX_FONT,
+  MIN_FONT,
+  useInterfaceScale,
+  useKeyboardViewport,
+  useLayoutMode,
+} from './components/useViewport.js';
 import TopBar from './components/TopBar.jsx';
 import CurriculumSidebar from './components/CurriculumSidebar.jsx';
 import FifteenMarkerSidebar from './components/FifteenMarkerSidebar.jsx';
@@ -42,7 +50,7 @@ function loadSavedState() {
 export default function App() {
   const saved = useRef(loadSavedState()).current;
 
-  const [workspace, setWorkspace] = useState(() => saved?.workspace ?? 'core'); // 'core' | 'fifteen' | 'dashboard'
+  const [workspace, setWorkspace] = useState(() => saved?.workspace ?? 'core'); // 'core' | 'fifteen' | 'leaderboard' | 'dashboard'
   const [studentName, setStudentName] = useState(
     () => saved?.studentName ?? 'Candidate 01'
   );
@@ -63,11 +71,21 @@ export default function App() {
     () => saved?.activeFifteenId ?? FIFTEEN_MARKERS[0].id
   );
   const [mode, setMode] = useState('challenge'); // 'challenge' | 'scratchpad'
-  const [fontSize, setFontSize] = useState(() => saved?.fontSize ?? 14);
+  const [fontSize, setFontSize] = useState(() => Math.max(MIN_FONT, saved?.fontSize ?? 14));
   const [examMode, setExamMode] = useState(() => saved?.examMode ?? false);
   const [unlockAll, setUnlockAll] = useState(() => saved?.unlockAll ?? false);
 
   const [rightTab, setRightTab] = useState('console'); // 'console' | 'trace'
+  const [pane, setPane] = useState('brief'); // 'brief' | 'code' | 'console' (tablet layouts)
+  const layout = useLayoutMode();
+  useKeyboardViewport();
+  useInterfaceScale(fontSize);
+
+  const showConsole = () => {
+    setRightTab('console');
+    setPane('console');
+  };
+
   const [sessionState, setSessionState] = useState(EMPTY_SESSION_STATE);
   const [testReport, setTestReport] = useState(null);
   const [fifteenReport, setFifteenReport] = useState(null);
@@ -136,8 +154,10 @@ export default function App() {
   }, []);
 
   const handleSelectWorkspace = (nextWs) => {
-    setWorkspace(nextWs);
-    setMode('challenge');
+    const toScratchpad = nextWs === 'scratchpad';
+    setWorkspace(toScratchpad ? 'core' : nextWs);
+    setMode(toScratchpad ? 'scratchpad' : 'challenge');
+    setPane(toScratchpad ? 'code' : 'brief');
     setTestReport(null);
     setFifteenReport(null);
     stopSession();
@@ -160,6 +180,7 @@ export default function App() {
   const handleSelectChallenge = (id) => {
     setMode('challenge');
     setActiveChallengeId(id);
+    setPane('brief');
     setTestReport(null);
     stopSession();
   };
@@ -167,13 +188,7 @@ export default function App() {
   const handleSelectFifteen = (id) => {
     setMode('challenge');
     setActiveFifteenId(id);
-    setFifteenReport(null);
-    stopSession();
-  };
-
-  const handleSwitchMode = (nextMode) => {
-    setMode(nextMode);
-    setTestReport(null);
+    setPane('brief');
     setFifteenReport(null);
     stopSession();
   };
@@ -210,7 +225,7 @@ export default function App() {
         status: 'error',
         error: pErr,
       });
-      setRightTab('console');
+      showConsole();
       return null;
     }
   };
@@ -221,8 +236,9 @@ export default function App() {
     if (!session) return;
     const state = session.runUntilPause();
     setSessionState(state);
+    setPane('console');
     if (state.status === 'waiting_input' || state.status === 'error') {
-      setRightTab('console');
+      showConsole();
     }
   };
 
@@ -235,8 +251,10 @@ export default function App() {
     }
     const state = session.step();
     setSessionState(state);
+    // Beside the editor, show the console; one pane at a time, keep the stepped line in view
+    if (layout === 'split') setPane('console');
     if (state.status === 'waiting_input' || state.status === 'error') {
-      setRightTab('console');
+      showConsole();
     }
   };
 
@@ -246,8 +264,9 @@ export default function App() {
     execModeRef.current = 'run';
     const state = session.runUntilPause();
     setSessionState(state);
+    setPane('console');
     if (state.status === 'waiting_input' || state.status === 'error') {
-      setRightTab('console');
+      showConsole();
     }
   };
 
@@ -259,6 +278,7 @@ export default function App() {
         ? session.step(rawValue)
         : session.runUntilPause(rawValue);
     setSessionState(state);
+    if (layout === 'single' && state.status === 'running') setPane('code');
   };
 
   const handleResetCode = () => {
@@ -287,7 +307,7 @@ export default function App() {
     stopSession();
     const report = runChallengeTests(activeCode, activeChallenge);
     setTestReport(report);
-    setRightTab('console');
+    showConsole();
 
     if (report.syntaxError) {
       setSessionState({
@@ -309,7 +329,7 @@ export default function App() {
     stopSession();
     const report = evaluateFifteenMarker(activeCode, activeFifteen);
     setFifteenReport(report);
-    setRightTab('console');
+    showConsole();
 
     if (report.syntaxError) {
       setSessionState({
@@ -357,7 +377,7 @@ export default function App() {
       state = session.runUntilPause(String(sample.inputs[idx++]));
     }
     setSessionState(state);
-    setRightTab('console');
+    showConsole();
   };
 
   const handleGoNext = () => {
@@ -422,24 +442,28 @@ export default function App() {
   const activeLine =
     isRunning || isWaitingInput ? sessionState.currentLine : null;
 
-  const activeEditorTitle = isFifteenWorkspace
-    ? `#${String(activeFifteen.number).padStart(2, '0')}. ${activeFifteen.title}`
-    : `${String(activeChallenge.number).padStart(2, '0')}. ${activeChallenge.title}`;
+  const activeEditorTitle = isScratchpad
+    ? 'Scratchpad'
+    : isFifteenWorkspace
+    ? `${activeFifteen.number}. ${activeFifteen.title}`
+    : `${activeChallenge.number}. ${activeChallenge.title}`;
 
   const hasNextItem = isFifteenWorkspace
     ? activeFifteenIdx < FIFTEEN_MARKERS.length - 1
     : activeChallengeIdx < CHALLENGES.length - 1;
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#0d1117] text-slate-100">
+    <div className="app-shell flex h-[100dvh] flex-col overflow-hidden bg-canvas text-fg">
       <TopBar
-        workspace={workspace}
+        workspace={isScratchpad ? 'scratchpad' : workspace}
         onSelectWorkspace={handleSelectWorkspace}
         studentName={studentName}
         onChangeStudentName={setStudentName}
         fontSize={fontSize}
-        onDecreaseFont={() => setFontSize((f) => Math.max(12, f - 2))}
-        onIncreaseFont={() => setFontSize((f) => Math.min(24, f + 2))}
+        minFont={MIN_FONT}
+        maxFont={MAX_FONT}
+        onDecreaseFont={() => setFontSize((f) => Math.max(MIN_FONT, f - 2))}
+        onIncreaseFont={() => setFontSize((f) => Math.min(MAX_FONT, f + 2))}
         examMode={examMode}
         onToggleExamMode={() => setExamMode((e) => !e)}
         onExportProgress={handleExportProgress}
@@ -450,8 +474,9 @@ export default function App() {
         totalFifteenCount={FIFTEEN_MARKERS.length}
       />
 
-      {workspace === 'dashboard' ? (
+      {workspace === 'dashboard' || workspace === 'leaderboard' ? (
         <TeacherDashboard
+          view={workspace}
           fifteenMarkers={FIFTEEN_MARKERS}
           totalCoreChallenges={CHALLENGES.length}
           currentStudent={{
@@ -467,79 +492,96 @@ export default function App() {
             setWorkspace('fifteen');
             setMode('challenge');
             setActiveFifteenId(qId);
+            setPane('brief');
             setFifteenReport(null);
             stopSession();
           }}
         />
       ) : (
-        <main className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-[300px_1fr_370px] xl:grid-cols-[330px_1fr_430px] overflow-hidden">
-          {/* Left Pane: Either 22-Question 15-Marker Exam Lab OR 21-Challenge Core Curriculum */}
-          {isFifteenWorkspace ? (
-            <FifteenMarkerSidebar
-              questions={FIFTEEN_MARKERS}
-              activeQuestionId={activeFifteen.id}
-              onSelectQuestion={handleSelectFifteen}
-              scoresById={fifteenScores}
+        <Workspace
+          layout={layout}
+          pane={pane}
+          onSelectPane={setPane}
+          brief={
+            isFifteenWorkspace ? (
+              <FifteenMarkerSidebar
+                key={layout}
+                compact={layout !== 'triple'}
+                questions={FIFTEEN_MARKERS}
+                activeQuestionId={activeFifteen.id}
+                onSelectQuestion={handleSelectFifteen}
+                scoresById={fifteenScores}
+                examMode={examMode}
+                liveReport={fifteenReport}
+                onLoadModelSolution={(modelCode) => {
+                  handleCodeChange(modelCode);
+                  if (layout === 'single') setPane('code');
+                }}
+              />
+            ) : (
+              <CurriculumSidebar
+                key={layout}
+                compact={layout !== 'triple'}
+                challenges={CHALLENGES}
+                activeChallengeId={activeChallenge.id}
+                onSelectChallenge={handleSelectChallenge}
+                completedIds={completedIds}
+                unlockAll={unlockAll}
+                onToggleUnlockAll={() => setUnlockAll((u) => !u)}
+                examMode={examMode}
+                constraintResults={testReport?.constraintResults}
+                isScratchpad={isScratchpad}
+              />
+            )
+          }
+          editor={
+            <PseudocodeEditor
+              code={activeCode}
+              onChange={handleCodeChange}
+              fontSize={fontSize}
+              activeLine={activeLine}
+              errorLine={errorLine}
+              isRunning={isRunning}
+              isWaitingInput={isWaitingInput}
+              onRun={handleRun}
+              onStep={handleStep}
+              onContinue={handleContinue}
+              onStop={stopSession}
+              onResetCode={handleResetCode}
               examMode={examMode}
-              liveReport={fifteenReport}
-              onLoadModelSolution={(modelCode) => {
-                setMode('challenge');
-                handleCodeChange(modelCode);
-              }}
+              title={activeEditorTitle}
+              // The desktop console pane already shows its own submit button
+              submitLabel={isFifteenWorkspace ? 'Grade /15' : 'Submit'}
+              onSubmit={
+                layout === 'triple' || isScratchpad
+                  ? null
+                  : isFifteenWorkspace
+                  ? handleGradeFifteenMarker
+                  : handleSubmitAndCheck
+              }
             />
-          ) : (
-            <CurriculumSidebar
-              challenges={CHALLENGES}
-              activeChallengeId={activeChallenge.id}
-              onSelectChallenge={handleSelectChallenge}
-              completedIds={completedIds}
-              unlockAll={unlockAll}
-              onToggleUnlockAll={() => setUnlockAll((u) => !u)}
-              examMode={examMode}
-              constraintResults={testReport?.constraintResults}
+          }
+          console={
+            <ExecutionPanel
+              activeTab={rightTab}
+              onSelectTab={setRightTab}
+              fontSize={fontSize}
+              sessionState={sessionState}
+              onSubmitInput={handleSubmitInput}
+              onClearConsole={stopSession}
               isScratchpad={isScratchpad}
+              isFifteenMarkerMode={isFifteenWorkspace && !isScratchpad}
+              onSubmitAndCheck={handleSubmitAndCheck}
+              testReport={testReport}
+              fifteenReport={fifteenReport}
+              requirements={activeFifteen.requirements}
+              onGradeFifteenMarker={handleGradeFifteenMarker}
+              onRunSampleScenario={handleRunSampleScenario}
+              hasNextChallenge={hasNextItem}
+              onGoNextChallenge={handleGoNext}
             />
-          )}
-
-          {/* Center Pane: Cambridge Pseudocode Editor */}
-          <PseudocodeEditor
-            code={activeCode}
-            onChange={handleCodeChange}
-            fontSize={fontSize}
-            activeLine={activeLine}
-            errorLine={errorLine}
-            isRunning={isRunning}
-            isWaitingInput={isWaitingInput}
-            onRun={handleRun}
-            onStep={handleStep}
-            onContinue={handleContinue}
-            onStop={stopSession}
-            onResetCode={handleResetCode}
-            examMode={examMode}
-            mode={mode}
-            onSwitchMode={handleSwitchMode}
-            activeChallengeTitle={activeEditorTitle}
-          />
-
-          {/* Right Pane: Console, Examiner Grader / Test Suite, Variable Watch & Trace Table */}
-          <ExecutionPanel
-            activeTab={rightTab}
-            onSelectTab={setRightTab}
-            fontSize={fontSize}
-            sessionState={sessionState}
-            onSubmitInput={handleSubmitInput}
-            onClearConsole={stopSession}
-            isScratchpad={isScratchpad}
-            isFifteenMarkerMode={isFifteenWorkspace && !isScratchpad}
-            onSubmitAndCheck={handleSubmitAndCheck}
-            testReport={testReport}
-            fifteenReport={fifteenReport}
-            onGradeFifteenMarker={handleGradeFifteenMarker}
-            onRunSampleScenario={handleRunSampleScenario}
-            hasNextChallenge={hasNextItem}
-            onGoNextChallenge={handleGoNext}
-          />
-        </main>
+          }
+        />
       )}
     </div>
   );
