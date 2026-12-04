@@ -38,6 +38,18 @@ const RAW_CHALLENGES = [
     ],
     examinerTip:
       'Always DECLARE every variable with its Cambridge data type (REAL for decimals) before using it. Remember to use <- for assignment, not =.',
+    conceptGuide: {
+      explanation:
+        'Every variable in Cambridge 0478 pseudocode is declared with DECLARE <Name> : <DataType> before use. Use <- to assign values, INPUT to read from the user, and OUTPUT to display results.',
+      syntaxExample: `DECLARE Base : REAL
+DECLARE Height : REAL
+DECLARE HalfArea : REAL
+
+INPUT Base
+INPUT Height
+HalfArea <- (Base * Height) / 2
+OUTPUT HalfArea`,
+    },
     starterCode: `// Rectangle Area & Perimeter
 DECLARE Length : REAL
 DECLARE Width : REAL
@@ -85,6 +97,17 @@ OUTPUT Perimeter`,
     ],
     examinerTip:
       'In Cambridge 0478, you can write either DIV(TotalMinutes, 60) or TotalMinutes DIV 60, and MOD(TotalMinutes, 60) or TotalMinutes MOD 60. Never use / for whole hours!',
+    conceptGuide: {
+      explanation:
+        'DIV returns the whole-number quotient of integer division (discarding any remainder), while MOD returns the remainder. Both can be written as functions DIV(a, b) / MOD(a, b) or infix operators.',
+      syntaxExample: `DECLARE TotalDays : INTEGER
+DECLARE Weeks : INTEGER
+DECLARE ExtraDays : INTEGER
+
+TotalDays <- 17
+Weeks <- DIV(TotalDays, 7)      // 2
+ExtraDays <- MOD(TotalDays, 7)  // 3`,
+    },
     starterCode: `// Convert Minutes to Hours & Minutes
 DECLARE TotalMinutes : INTEGER
 DECLARE Hours : INTEGER
@@ -129,6 +152,17 @@ OUTPUT Mins`,
     ],
     examinerTip:
       'In Cambridge pseudocode, ^ raises a number to a power (e.g., Radius ^ 2) and has higher precedence than *. Only literal values are allowed in CONSTANT declarations.',
+    conceptGuide: {
+      explanation:
+        'Use CONSTANT for fixed values that never change during execution. The ^ operator raises a number to a power, and ROUND(Value, Places) rounds a REAL value to the specified number of decimal places.',
+      syntaxExample: `CONSTANT Gravity <- 9.81
+DECLARE Time : REAL
+DECLARE Distance : REAL
+
+INPUT Time
+Distance <- 0.5 * Gravity * Time ^ 2
+OUTPUT ROUND(Distance, 2)`,
+    },
     starterCode: `// Circle Area & Circumference
 CONSTANT Pi <- 3.142
 DECLARE Radius : REAL
@@ -174,6 +208,16 @@ OUTPUT ROUND(Circumference, 2)`,
     ],
     examinerTip:
       'Use parentheses to make complex arithmetic formulas clear and unambiguous, e.g., Fahrenheit <- (Celsius * 9 / 5) + 32.',
+    conceptGuide: {
+      explanation:
+        'Arithmetic follows standard precedence: brackets (), then ^, then * and /, then + and -. Always use parentheses to keep multi-step REAL formulas clear and unambiguous.',
+      syntaxExample: `DECLARE Km : REAL
+DECLARE Miles : REAL
+
+INPUT Km
+Miles <- (Km * 5) / 8
+OUTPUT ROUND(Miles, 1)`,
+    },
     starterCode: `// Celsius to Fahrenheit Converter
 DECLARE Celsius : REAL
 DECLARE Fahrenheit : REAL
@@ -214,6 +258,20 @@ OUTPUT ROUND(Fahrenheit, 1)`,
     ],
     examinerTip:
       'Use DIV(TotalSweets, BagSize) for the whole bags and MOD(TotalSweets, BagSize) for the remainder. Multiply FullBags by BagPrice for revenue.',
+    conceptGuide: {
+      explanation:
+        'Combining CONSTANT values with DIV and MOD makes packing and pricing calculations easy to read and update. Multiply the integer quotient by the unit price for total cost or revenue.',
+      syntaxExample: `CONSTANT BoxSize <- 6
+CONSTANT BoxCost <- 2.40
+DECLARE Eggs : INTEGER
+DECLARE Boxes : INTEGER
+DECLARE Spare : INTEGER
+
+INPUT Eggs
+Boxes <- DIV(Eggs, BoxSize)
+Spare <- MOD(Eggs, BoxSize)
+OUTPUT ROUND(Boxes * BoxCost, 2)`,
+    },
     starterCode: `// Sweet Bag Packer
 CONSTANT BagSize <- 8
 CONSTANT BagPrice <- 1.50
@@ -269,6 +327,21 @@ OUTPUT ROUND(Revenue, 2)`,
     ],
     examinerTip:
       'Cambridge pseudocode has NO "elif" keyword! Nest your next IF inside the ELSE branch, and make sure every IF has its own matching ENDIF.',
+    conceptGuide: {
+      explanation:
+        'IF...THEN...ELSE...ENDIF selects between two branches. Cambridge pseudocode has no ELIF keyword — nest another IF inside ELSE for multiple boundaries, and close every IF with its own ENDIF.',
+      syntaxExample: `IF Temp < 0 OR Temp > 100
+  THEN
+    OUTPUT "Out of range"
+  ELSE
+    IF Temp >= 30
+      THEN
+        OUTPUT "Hot"
+      ELSE
+        OUTPUT "Mild"
+    ENDIF
+ENDIF`,
+    },
     starterCode: `// Grade Boundary Classifier
 DECLARE Mark : INTEGER
 
@@ -325,6 +398,18 @@ ENDIF`,
     ],
     examinerTip:
       'CHAR literals use single quotes like \'A\', while STRING literals use double quotes like "Water". Always place OTHERWISE as the final clause before ENDCASE.',
+    conceptGuide: {
+      explanation:
+        'CASE OF checks one variable against multiple discrete values. Use single quotes for CHAR literals (\'A\') and double quotes for STRING literals ("Apple"). Include OTHERWISE to handle unexpected inputs.',
+      syntaxExample: `DECLARE Option : CHAR
+INPUT Option
+
+CASE OF Option
+  'Y' : OUTPUT "Confirmed"
+  'N' : OUTPUT "Cancelled"
+  OTHERWISE OUTPUT "Unknown choice"
+ENDCASE`,
+    },
     starterCode: `// Vending Machine (CASE OF)
 DECLARE Code : CHAR
 
@@ -370,6 +455,22 @@ ENDCASE`,
     ],
     examinerTip:
       'Use two sequential IF statements: the first sets the base Price using IF Age < 12 OR Age >= 65, and the second checks IF IsMember = TRUE (or simply IF IsMember) to subtract 2.',
+    conceptGuide: {
+      explanation:
+        'BOOLEAN variables store TRUE or FALSE. Combine conditions with OR (true if either side is true) or AND (true only if both sides are true). Independent adjustments can use separate sequential IF blocks.',
+      syntaxExample: `DECLARE Student : BOOLEAN
+DECLARE Fee : INTEGER
+
+Fee <- 20
+IF Age < 16 OR Age >= 60
+  THEN
+    Fee <- 12
+ENDIF
+IF Student = TRUE
+  THEN
+    Fee <- Fee - 3
+ENDIF`,
+    },
     starterCode: `// Cinema Ticket Pricing
 DECLARE Age : INTEGER
 DECLARE IsMember : BOOLEAN
@@ -426,6 +527,16 @@ OUTPUT Price`,
     ],
     examinerTip:
       'Remember <> means "not equal to". Use parentheses to group the compound condition clearly: IF (MOD(Year, 400) = 0) OR (MOD(Year, 4) = 0 AND MOD(Year, 100) <> 0).',
+    conceptGuide: {
+      explanation:
+        'Use <> for "not equal to" and parentheses to make compound AND / OR logic explicit. Checking MOD(Value, Divisor) = 0 tests whether Value is evenly divisible by Divisor.',
+      syntaxExample: `IF (MOD(Num, 10) = 0) OR (MOD(Num, 2) = 0 AND MOD(Num, 3) <> 0)
+  THEN
+    OUTPUT "Match"
+  ELSE
+    OUTPUT "No Match"
+ENDIF`,
+    },
     starterCode: `// Leap Year Checker
 DECLARE Year : INTEGER
 
@@ -467,6 +578,18 @@ ENDIF`,
     ],
     examinerTip:
       'You can match integer ranges in CASE OF using TO, such as 1 TO 5 : OUTPUT "Weekday" and 6 TO 7 : OUTPUT "Weekend", followed by OTHERWISE.',
+    conceptGuide: {
+      explanation:
+        'CASE OF supports inclusive value ranges using TO (for example, 1 TO 5). Any value outside the listed ranges falls through to OTHERWISE.',
+      syntaxExample: `DECLARE Month : INTEGER
+INPUT Month
+
+CASE OF Month
+  1 TO 3   : OUTPUT "Quarter 1"
+  4 TO 12  : OUTPUT "Later in year"
+  OTHERWISE OUTPUT "Invalid Month"
+ENDCASE`,
+    },
     starterCode: `// Day of Week Classifier
 DECLARE DayNum : INTEGER
 
@@ -511,6 +634,19 @@ ENDCASE`,
     ],
     examinerTip:
       'Initialize Total <- 0 before the loop begins! Remember to DECLARE your loop counter (e.g., DECLARE Count : INTEGER) and close with NEXT Count.',
+    conceptGuide: {
+      explanation:
+        'A count-controlled FOR...TO...NEXT loop repeats a fixed number of times. Initialise running totals (Total <- 0) BEFORE the loop starts, and add to Total inside the loop.',
+      syntaxExample: `DECLARE i : INTEGER
+DECLARE Sum : INTEGER
+
+Sum <- 0
+FOR i <- 1 TO 4
+  OUTPUT i * 10
+  Sum <- Sum + (i * 10)
+NEXT i
+OUTPUT Sum`,
+    },
     starterCode: `// Times Table (1 to 5) & Running Total
 DECLARE N : INTEGER
 DECLARE Count : INTEGER
@@ -560,6 +696,15 @@ OUTPUT Total`,
     ],
     examinerTip:
       'In Cambridge 0478 (p. 44), counting backwards requires an explicit negative increment: FOR i <- StartNum TO 1 STEP -1.',
+    conceptGuide: {
+      explanation:
+        'To count backwards with a FOR loop, add STEP -1 after the end value. Without a negative STEP, a loop whose start is greater than its end will not run.',
+      syntaxExample: `DECLARE n : INTEGER
+FOR n <- 5 TO 1 STEP -1
+  OUTPUT n
+NEXT n
+OUTPUT "Done"`,
+    },
     starterCode: `// Rocket Countdown with STEP -1
 DECLARE StartNum : INTEGER
 DECLARE i : INTEGER
@@ -607,6 +752,19 @@ ENDIF`,
     ],
     examinerTip:
       'A REPEAT...UNTIL loop stops when its condition becomes TRUE: UNTIL Pin = SecretPIN OR Attempts = 3. Use an IF after the loop to decide which message to output.',
+    conceptGuide: {
+      explanation:
+        'A post-condition REPEAT...UNTIL loop always executes at least once and stops when the UNTIL condition becomes TRUE. Combine exit conditions with OR when there is a maximum attempt limit.',
+      syntaxExample: `CONSTANT Passcode <- 9999
+DECLARE Guess : INTEGER
+DECLARE Tries : INTEGER
+
+Tries <- 0
+REPEAT
+  INPUT Guess
+  Tries <- Tries + 1
+UNTIL Guess = Passcode OR Tries = 3`,
+    },
     starterCode: `// PIN Entry Validator (Max 3 Attempts)
 CONSTANT SecretPIN <- 1234
 DECLARE Pin : INTEGER
@@ -657,6 +815,21 @@ ENDIF`,
     ],
     examinerTip:
       'Inside REPEAT...UNTIL, increment Rejected whenever Score < 0 OR Score > 100. Terminate with UNTIL Score >= 0 AND Score <= 100.',
+    conceptGuide: {
+      explanation:
+        'REPEAT...UNTIL is ideal for range validation: read the value, increment a rejection counter if it is out of range, and loop UNTIL the value lies within the valid bounds (using AND).',
+      syntaxExample: `DECLARE Age : INTEGER
+DECLARE InvalidCount : INTEGER
+
+InvalidCount <- 0
+REPEAT
+  INPUT Age
+  IF Age < 1 OR Age > 120
+    THEN
+      InvalidCount <- InvalidCount + 1
+  ENDIF
+UNTIL Age >= 1 AND Age <= 120`,
+    },
     starterCode: `// Range-Validated Input (0 to 100)
 DECLARE Score : INTEGER
 DECLARE Rejected : INTEGER
@@ -704,6 +877,20 @@ OUTPUT Rejected`,
     ],
     examinerTip:
       'Use a "priming read" (INPUT Num) BEFORE the WHILE Num <> -1 DO loop, and another INPUT Num at the very end of the loop body so -1 is never added to Total!',
+    conceptGuide: {
+      explanation:
+        'A pre-condition WHILE...DO...ENDWHILE loop checks its condition before every iteration. For sentinel loops, perform a "priming" INPUT before the loop and another INPUT at the end of the loop body so the sentinel is never processed.',
+      syntaxExample: `DECLARE Val : INTEGER
+DECLARE Count : INTEGER
+
+Count <- 0
+INPUT Val
+WHILE Val <> 0 DO
+  Count <- Count + 1
+  INPUT Val
+ENDWHILE
+OUTPUT Count`,
+    },
     starterCode: `// Sentinel-Controlled Average (-1 to stop)
 DECLARE Num : INTEGER
 DECLARE Total : INTEGER
@@ -763,6 +950,20 @@ ENDIF`,
     ],
     examinerTip:
       'Because a WHILE loop checks its condition BEFORE running the body, if Balance is already >= Target, the loop runs 0 times and outputs 0 years!',
+    conceptGuide: {
+      explanation:
+        'Use WHILE...DO...ENDWHILE when the number of iterations is unknown in advance and might even be zero (for instance, if the starting value already meets the target).',
+      syntaxExample: `DECLARE Amount : REAL
+DECLARE Steps : INTEGER
+
+Amount <- 10.0
+Steps <- 0
+WHILE Amount < 100.0 DO
+  Amount <- Amount * 2
+  Steps <- Steps + 1
+ENDWHILE
+OUTPUT Steps`,
+    },
     starterCode: `// Doubling Savings Goal (WHILE Loop)
 DECLARE Balance : REAL
 DECLARE Target : REAL
@@ -819,6 +1020,17 @@ OUTPUT ROUND(Balance, 2)`,
     ],
     examinerTip:
       'In Cambridge 0478, SUBSTRING(Str, 1, 3) starts at position 1 (NOT 0!) and extracts 3 characters. You can join strings with + or &.',
+    conceptGuide: {
+      explanation:
+        'Cambridge string positions are 1-based: character 1 is the first character. SUBSTRING(Str, Start, Count) extracts Count characters starting at Start. UCASE/LCASE change case, LENGTH returns character count, and + or & joins strings.',
+      syntaxExample: `DECLARE Word : STRING
+DECLARE Code : STRING
+
+Word <- "Cambridge"
+Code <- UCASE(SUBSTRING(Word, 1, 3)) + LCASE(SUBSTRING(Word, 4, 2))
+OUTPUT Code          // "CAMbr"
+OUTPUT LENGTH(Code)  // 5`,
+    },
     starterCode: `// Username Generator
 DECLARE FirstName : STRING
 DECLARE LastName : STRING
@@ -863,6 +1075,21 @@ OUTPUT LENGTH(Username)`,
     ],
     examinerTip:
       'Use a BOOLEAN flag Found <- FALSE and an INTEGER Pos <- 0. Remember: accessing Names[0] on ARRAY[1:5] will trigger an IndexOutOfBounds error!',
+    conceptGuide: {
+      explanation:
+        '1D arrays are declared with explicit 1-based bounds: ARRAY[1:5] OF STRING. A linear search scans from 1 to 5 using a BOOLEAN flag (Found <- FALSE) and records the matching index when found.',
+      syntaxExample: `DECLARE Items : ARRAY[1:3] OF STRING
+DECLARE Found : BOOLEAN
+DECLARE i : INTEGER
+
+Found <- FALSE
+FOR i <- 1 TO 3
+  IF Items[i] = "Pen"
+    THEN
+      Found <- TRUE
+  ENDIF
+NEXT i`,
+    },
     starterCode: `// 1D Array & Linear Search
 DECLARE Names : ARRAY[1:5] OF STRING
 DECLARE Target : STRING
@@ -929,6 +1156,16 @@ ENDIF`,
     ],
     examinerTip:
       'Initialize Highest <- Scores[1] and Lowest <- Scores[1] (NOT 0!) so your algorithm works even when all scores are negative or all above 0.',
+    conceptGuide: {
+      explanation:
+        'To find the highest and lowest values in an array safely (even for negative numbers), initialise both Highest and Lowest to the first element (Scores[1]) rather than 0, then compare each element in a loop.',
+      syntaxExample: `Highest <- Data[1]
+Lowest <- Data[1]
+FOR i <- 1 TO 5
+  IF Data[i] > Highest THEN Highest <- Data[i] ENDIF
+  IF Data[i] < Lowest THEN Lowest <- Data[i] ENDIF
+NEXT i`,
+    },
     starterCode: `// Highest, Lowest & Average Score
 DECLARE Scores : ARRAY[1:5] OF INTEGER
 DECLARE i : INTEGER
@@ -1000,6 +1237,19 @@ OUTPUT ROUND(Total / 5, 1)`,
     ],
     examinerTip:
       'Access 2D array cells using a comma inside single brackets: Grid[Row, Col], NOT Grid[Row][Col].',
+    conceptGuide: {
+      explanation:
+        'A 2D array uses comma-separated bounds and indices: ARRAY[1:4, 1:4] OF CHAR and Grid[Row, Col]. Use nested FOR loops (outer loop for Row, inner loop for Col) to visit every cell.',
+      syntaxExample: `DECLARE Board : ARRAY[1:3, 1:3] OF CHAR
+DECLARE r : INTEGER
+DECLARE c : INTEGER
+
+FOR r <- 1 TO 3
+  FOR c <- 1 TO 3
+    Board[r, c] <- '-'
+  NEXT c
+NEXT r`,
+    },
     starterCode: `// 2D Array Grid Counter (1:4, 1:4)
 DECLARE Grid : ARRAY[1:4, 1:4] OF CHAR
 DECLARE Row : INTEGER
@@ -1064,6 +1314,17 @@ OUTPUT Count`,
     ],
     examinerTip:
       'Define functions at the top of your program. Never use CALL with a FUNCTION — call it directly in an expression like IF IsEven(i) = TRUE THEN.',
+    conceptGuide: {
+      explanation:
+        'A FUNCTION returns a value of a declared type via RETURN and is called directly inside an expression (never with CALL). Parameters in IGCSE 0478 are declared as Name : DATATYPE and passed by value.',
+      syntaxExample: `FUNCTION Double(X : INTEGER) RETURNS INTEGER
+  RETURN X * 2
+ENDFUNCTION
+
+DECLARE Result : INTEGER
+Result <- Double(7)
+OUTPUT Result`,
+    },
     starterCode: `// FUNCTION IsEven
 FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN
   // Return TRUE if Num is even, FALSE otherwise

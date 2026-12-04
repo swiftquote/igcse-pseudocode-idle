@@ -9,6 +9,9 @@ import {
   ShieldAlert,
   Check,
   X,
+  BookOpen,
+  Lightbulb,
+  ClipboardList,
 } from 'lucide-react';
 import BriefPane, { listItemClass } from './BriefPane.jsx';
 
@@ -18,8 +21,125 @@ const SYLLABUS_FEATURES = [
   'FOR/TO/STEP/NEXT, WHILE/DO, REPEAT/UNTIL',
   'PROCEDURE, FUNCTION, CALL, RETURN',
   'LENGTH, SUBSTRING (1-based), UCASE, LCASE, ROUND, RANDOM, DIV, MOD',
-  'OPENFILE, READFILE, WRITEFILE, CLOSEFILE',
+  'OPENFILE, READFILE, WRITEFILE, CLOSEFILE, EOF',
 ];
+
+const QUICK_SYNTAX_SECTIONS = [
+  {
+    title: 'Declarations & Constants',
+    code: `DECLARE Score : INTEGER
+DECLARE Price : REAL
+DECLARE Name : STRING
+DECLARE Grade : CHAR
+DECLARE Passed : BOOLEAN
+CONSTANT MaxMarks <- 100
+DECLARE List : ARRAY[1:5] OF STRING
+DECLARE Grid : ARRAY[1:4, 1:4] OF CHAR`,
+  },
+  {
+    title: 'Assignment, Input & Output',
+    code: `Total <- 0
+INPUT Name
+OUTPUT "Hello, ", Name`,
+  },
+  {
+    title: 'Arithmetic & Logic Operators',
+    code: `+  -  *  /  ^  DIV  MOD
+=  <>  <  <=  >  >=
+AND  OR  NOT`,
+  },
+  {
+    title: 'Selection (IF & CASE OF)',
+    code: `IF Score >= 50
+  THEN
+    OUTPUT "Pass"
+  ELSE
+    OUTPUT "Fail"
+ENDIF
+
+CASE OF Grade
+  'A' : OUTPUT "Distinction"
+  'B' : OUTPUT "Merit"
+  OTHERWISE OUTPUT "Other"
+ENDCASE`,
+  },
+  {
+    title: 'Iteration (FOR, WHILE, REPEAT)',
+    code: `FOR i <- 1 TO 10 STEP 1
+  OUTPUT i
+NEXT i
+
+WHILE Val <> -1 DO
+  INPUT Val
+ENDWHILE
+
+REPEAT
+  INPUT Age
+UNTIL Age >= 0 AND Age <= 120`,
+  },
+  {
+    title: 'String & Numeric Routines',
+    code: `LENGTH(Str)
+SUBSTRING(Str, StartPos, Length)  // 1-based
+UCASE(Str)   LCASE(Str)
+ROUND(RealVal, DecimalPlaces)
+RANDOM()     DIV(a, b)   MOD(a, b)`,
+  },
+  {
+    title: 'Procedures & Functions',
+    code: `PROCEDURE Greet(User : STRING)
+  OUTPUT "Hi, ", User
+ENDPROCEDURE
+CALL Greet("Ava")
+
+FUNCTION Square(N : INTEGER) RETURNS INTEGER
+  RETURN N * N
+ENDFUNCTION`,
+  },
+  {
+    title: 'File Handling',
+    code: `OPENFILE "Data.txt" FOR WRITE
+WRITEFILE "Data.txt", LineText
+CLOSEFILE "Data.txt"
+
+OPENFILE "Data.txt" FOR READ
+WHILE NOT EOF("Data.txt") DO
+  READFILE "Data.txt", LineText
+ENDWHILE
+CLOSEFILE "Data.txt"`,
+  },
+];
+
+function buildPseudocodeSkeleton(challenge) {
+  const baseLines = challenge.starterCode.trimEnd().split('\n');
+  const cues = [];
+  const has = (check, target) =>
+    challenge.constraints?.some((c) => c.check === check && c.target === target);
+
+  if (has('hasNode', 'For')) {
+    cues.push('FOR <Counter> <- <Start> TO <End>', '  // Process each iteration', 'NEXT <Counter>');
+  } else if (has('hasNode', 'Repeat')) {
+    cues.push('REPEAT', '  INPUT <Value>', '  // Update counter / check value', 'UNTIL <ExitCondition>');
+  } else if (has('hasNode', 'While')) {
+    cues.push('WHILE <Condition> DO', '  // Update totals or state', '  // Read next value if sentinel loop', 'ENDWHILE');
+  } else if (has('hasNode', 'Case')) {
+    cues.push('CASE OF <Variable>', '  <Value1> : OUTPUT <Result1>', '  OTHERWISE OUTPUT <DefaultResult>', 'ENDCASE');
+  } else if (has('hasNode', 'If')) {
+    cues.push('IF <Condition>', '  THEN', '    // True branch', '  ELSE', '    // False branch', 'ENDIF');
+  }
+
+  if (has('hasNode', 'Return') && !baseLines.some((l) => l.includes('RETURN'))) {
+    cues.unshift('// Inside FUNCTION: RETURN <Result>');
+  }
+
+  if (cues.length === 0) {
+    cues.push('// Perform calculation using <-', 'OUTPUT <Result>');
+  } else {
+    cues.push('OUTPUT <Result>');
+  }
+
+  return [...baseLines, '', '// --- Structural Outline ---', ...cues].join('\n');
+}
 
 function ConstraintIcon({ result }) {
   if (!result) return <Circle className="mt-1 h-3 w-3 shrink-0 text-line-strong" aria-hidden="true" />;
@@ -43,11 +163,17 @@ export default function CurriculumSidebar({
   compact,
 }) {
   const [tipOpen, setTipOpen] = useState(false);
+  const [detailTab, setDetailTab] = useState('task'); // 'task' | 'guide' | 'hints'
+  const [quickRefOpen, setQuickRefOpen] = useState(false);
+  const [step2Open, setStep2Open] = useState(false);
   const [listOpen, setListOpen] = useState(!compact);
 
   const completedCount = completedIds.length;
   const totalCount = challenges.length;
   const activeChallenge = challenges.find((c) => c.id === activeChallengeId) || challenges[0];
+
+  // Automatically fall back to Task if Exam Mode hides the Hints tab
+  const effectiveTab = examMode && detailTab === 'hints' ? 'task' : detailTab;
 
   // Challenge 1 is always unlocked; Challenge N unlocks when N-1 is completed (or unlockAll is enabled)
   const isUnlocked = (idx) => {
@@ -83,6 +209,8 @@ export default function CurriculumSidebar({
                     aria-current={selected ? 'true' : undefined}
                     onClick={() => {
                       setTipOpen(false);
+                      setStep2Open(false);
+                      setDetailTab('task');
                       if (compact) setListOpen(false);
                       onSelectChallenge(ch.id);
                     }}
@@ -153,6 +281,57 @@ export default function CurriculumSidebar({
         </>
       ) : (
         <>
+          <div
+            role="tablist"
+            aria-label="Challenge help and guide tabs"
+            className="inline-flex w-full rounded-md border border-line bg-canvas p-0.5 text-xs"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={effectiveTab === 'task'}
+              onClick={() => setDetailTab('task')}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 font-medium transition-colors ${
+                effectiveTab === 'task'
+                  ? 'bg-raised text-fg shadow-xs'
+                  : 'text-muted hover:text-fg'
+              }`}
+            >
+              <ClipboardList className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Task
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={effectiveTab === 'guide'}
+              onClick={() => setDetailTab('guide')}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 font-medium transition-colors ${
+                effectiveTab === 'guide'
+                  ? 'bg-sky-400/15 text-sky-200 shadow-xs'
+                  : 'text-muted hover:text-fg'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Syntax &amp; Guide
+            </button>
+            {!examMode && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectiveTab === 'hints'}
+                onClick={() => setDetailTab('hints')}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 font-medium transition-colors ${
+                  effectiveTab === 'hints'
+                    ? 'bg-amber-400/15 text-amber-200 shadow-xs'
+                    : 'text-muted hover:text-fg'
+                }`}
+              >
+                <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Hints
+              </button>
+            )}
+          </div>
+
           <header>
             <p className="text-sm text-faint">{activeChallenge.topic}</p>
             <h2 className="mt-1 text-lg font-semibold leading-snug text-balance">
@@ -160,53 +339,152 @@ export default function CurriculumSidebar({
             </h2>
           </header>
 
-          <p className="text-sm leading-relaxed text-fg/90">{activeChallenge.scenario}</p>
+          {effectiveTab === 'task' && (
+            <>
+              <p className="text-sm leading-relaxed text-fg/90">{activeChallenge.scenario}</p>
 
-          <dl className="card divide-y divide-line text-sm">
-            <div className="p-3">
-              <dt className="section-label mb-1">Expected input</dt>
-              <dd className="code-font whitespace-pre-wrap">{activeChallenge.ioFormat.input}</dd>
-            </div>
-            <div className="p-3">
-              <dt className="section-label mb-1">Expected output</dt>
-              <dd className="code-font whitespace-pre-wrap">{activeChallenge.ioFormat.output}</dd>
-            </div>
-          </dl>
+              <dl className="card divide-y divide-line text-sm">
+                <div className="p-3">
+                  <dt className="section-label mb-1">Expected input</dt>
+                  <dd className="code-font whitespace-pre-wrap">{activeChallenge.ioFormat.input}</dd>
+                </div>
+                <div className="p-3">
+                  <dt className="section-label mb-1">Expected output</dt>
+                  <dd className="code-font whitespace-pre-wrap">{activeChallenge.ioFormat.output}</dd>
+                </div>
+              </dl>
 
-          <section className="space-y-2">
-            <h3 className="section-label">Your program must</h3>
-            <ul className="space-y-1.5">
-              {activeChallenge.constraints.map((c, i) => (
-                <li key={c.label} className="flex items-start gap-2 text-sm leading-relaxed">
-                  <ConstraintIcon result={constraintResults?.[i]} />
-                  <span>{c.label}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+              <section className="space-y-2">
+                <h3 className="section-label">Your program must</h3>
+                <ul className="space-y-1.5">
+                  {activeChallenge.constraints.map((c, i) => (
+                    <li key={c.label} className="flex items-start gap-2 text-sm leading-relaxed">
+                      <ConstraintIcon result={constraintResults?.[i]} />
+                      <span>{c.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
 
-          {examMode ? (
-            <p className="flex items-center gap-2 rounded-md bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200">
-              <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Examiner tip hidden in Exam Mode.
-            </p>
-          ) : (
-            <section className="card overflow-hidden">
-              <button
-                type="button"
-                aria-expanded={tipOpen}
-                onClick={() => setTipOpen((prev) => !prev)}
-                className="flex min-h-11 w-full items-center justify-between px-3 text-sm font-medium hover:bg-hover"
-              >
-                Examiner tip
-                {tipOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-              </button>
-              {tipOpen && (
-                <p className="border-t border-line p-3 text-sm leading-relaxed text-muted">
-                  {activeChallenge.examinerTip}
+              {examMode ? (
+                <p className="flex items-center gap-2 rounded-md bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200">
+                  <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Examiner tip and hints hidden in Exam Mode.
                 </p>
+              ) : (
+                <section className="card overflow-hidden">
+                  <button
+                    type="button"
+                    aria-expanded={tipOpen}
+                    onClick={() => setTipOpen((prev) => !prev)}
+                    className="flex min-h-11 w-full items-center justify-between px-3 text-sm font-medium hover:bg-hover"
+                  >
+                    Examiner tip
+                    {tipOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                  </button>
+                  {tipOpen && (
+                    <p className="border-t border-line p-3 text-sm leading-relaxed text-muted">
+                      {activeChallenge.examinerTip}
+                    </p>
+                  )}
+                </section>
               )}
-            </section>
+            </>
+          )}
+
+          {effectiveTab === 'guide' && (
+            <div className="space-y-4">
+              {activeChallenge.conceptGuide && (
+                <section className="card space-y-3 p-3">
+                  <div className="space-y-1.5">
+                    <h3 className="section-label text-sky-300">Concept explanation</h3>
+                    <p className="text-sm leading-relaxed text-fg/90">
+                      {activeChallenge.conceptGuide.explanation}
+                    </p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h4 className="section-label">Mini example</h4>
+                    <pre className="code-font ide-scroller overflow-x-auto rounded border border-line bg-canvas p-2.5 text-xs leading-relaxed text-fg/90">
+                      {activeChallenge.conceptGuide.syntaxExample}
+                    </pre>
+                  </div>
+                </section>
+              )}
+
+              <section className="card overflow-hidden">
+                <button
+                  type="button"
+                  aria-expanded={quickRefOpen}
+                  onClick={() => setQuickRefOpen((prev) => !prev)}
+                  className="flex min-h-11 w-full items-center justify-between px-3 text-left text-sm font-medium hover:bg-hover"
+                >
+                  Cambridge 0478 Quick Syntax Reference
+                  {quickRefOpen ? (
+                    <ChevronDown className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4 shrink-0" />
+                  )}
+                </button>
+                {quickRefOpen && (
+                  <div className="divide-y divide-line border-t border-line">
+                    {QUICK_SYNTAX_SECTIONS.map((sec) => (
+                      <div key={sec.title} className="space-y-1.5 p-3">
+                        <h4 className="text-xs font-semibold text-fg/90">{sec.title}</h4>
+                        <pre className="code-font ide-scroller overflow-x-auto rounded border border-line bg-canvas p-2 text-xs leading-relaxed text-muted">
+                          {sec.code}
+                        </pre>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+
+          {effectiveTab === 'hints' && !examMode && (
+            <div className="space-y-3">
+              <section className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 space-y-2.5">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-amber-200">
+                  <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                  Step 1: Logic &amp; Variable Plan
+                </h3>
+                <p className="text-xs text-faint">Focus: {activeChallenge.topic}</p>
+                <div className="space-y-1.5 text-sm leading-relaxed text-fg/90">
+                  <p>{activeChallenge.examinerTip}</p>
+                </div>
+                <div className="space-y-1 border-t border-amber-400/20 pt-2">
+                  <p className="section-label">Key checklist</p>
+                  <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted">
+                    {activeChallenge.constraints.map((c) => (
+                      <li key={c.label}>{c.label}</li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+
+              <section className="card overflow-hidden">
+                <button
+                  type="button"
+                  aria-expanded={step2Open}
+                  onClick={() => setStep2Open((prev) => !prev)}
+                  className="flex min-h-11 w-full items-center justify-between px-3 text-left text-sm font-medium hover:bg-hover"
+                >
+                  <span>Step 2: Pseudocode Skeleton</span>
+                  {step2Open ? (
+                    <ChevronDown className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4 shrink-0" />
+                  )}
+                </button>
+                {step2Open && (
+                  <div className="border-t border-line bg-canvas p-3">
+                    <pre className="code-font ide-scroller overflow-x-auto whitespace-pre text-xs leading-relaxed text-muted">
+                      {buildPseudocodeSkeleton(activeChallenge)}
+                    </pre>
+                  </div>
+                )}
+              </section>
+            </div>
           )}
         </>
       )}
