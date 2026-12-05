@@ -82,7 +82,6 @@ export default function App() {
   const [activeFifteenId, setActiveFifteenId] = useState(FIFTEEN_MARKERS[0].id);
   const [mode, setMode] = useState('challenge'); // 'challenge' | 'scratchpad'
   const [fontSize, setFontSize] = useState(() => Math.max(MIN_FONT, uiPrefs?.fontSize ?? 14));
-  const [examMode, setExamMode] = useState(() => uiPrefs?.examMode ?? false);
   const [unlockAll, setUnlockAll] = useState(() => uiPrefs?.unlockAll ?? false);
 
   const progressReadyForRef = useRef(null);
@@ -198,14 +197,13 @@ export default function App() {
         JSON.stringify({
           importedStudents,
           fontSize,
-          examMode,
           unlockAll,
         })
       );
     } catch {
       // Ignore quota errors
     }
-  }, [importedStudents, fontSize, examMode, unlockAll]);
+  }, [importedStudents, fontSize, unlockAll]);
 
   const stopSession = useCallback(() => {
     sessionRef.current = null;
@@ -591,8 +589,6 @@ export default function App() {
         maxFont={MAX_FONT}
         onDecreaseFont={() => setFontSize((f) => Math.max(MIN_FONT, f - 2))}
         onIncreaseFont={() => setFontSize((f) => Math.min(MAX_FONT, f + 2))}
-        examMode={examMode}
-        onToggleExamMode={() => setExamMode((e) => !e)}
         onExportProgress={handleExportProgress}
         onResetProgress={handleResetProgress}
         completedCoreCount={completedIds.length}
@@ -652,7 +648,6 @@ export default function App() {
                 activeQuestionId={activeFifteen.id}
                 onSelectQuestion={handleSelectFifteen}
                 scoresById={fifteenScores}
-                examMode={examMode}
                 liveReport={fifteenReport}
                 tickedRequirements={tickedRequirements}
                 onToggleRequirement={handleToggleRequirement}
@@ -672,7 +667,6 @@ export default function App() {
                 unlockAll={unlockAll}
                 onToggleUnlockAll={() => setUnlockAll((u) => !u)}
                 isTeacher={isTeacher}
-                examMode={examMode}
                 constraintResults={testReport?.constraintResults}
                 isScratchpad={isScratchpad}
               />
@@ -702,7 +696,6 @@ export default function App() {
                     }
                   : null
               }
-              examMode={examMode}
               title={activeEditorTitle}
               // The desktop console pane already shows its own submit button
               submitLabel={isFifteenWorkspace ? 'Grade /15' : 'Submit'}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Circle, ChevronDown, ChevronRight, Lightbulb, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Circle, ChevronDown, ChevronRight, Lightbulb } from 'lucide-react';
 import BriefPane, { listItemClass } from './BriefPane.jsx';
 import QuestionBrief from './QuestionBrief.jsx';
 import RequirementBadge from './RequirementBadge.jsx';
@@ -10,7 +10,6 @@ export default function FifteenMarkerSidebar({
   activeQuestionId,
   onSelectQuestion,
   scoresById,
-  examMode,
   liveReport,
   onLoadModelSolution,
   tickedRequirements,
@@ -80,7 +79,7 @@ export default function FifteenMarkerSidebar({
       <header className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-faint">{activeQ.paperRef} · 15 marks</p>
-          {!examMode && activeQ.scaffoldHints && (
+          {activeQ.scaffoldHints && (
             <div
               role="group"
               aria-label="Problem brief view mode"
@@ -127,7 +126,7 @@ export default function FifteenMarkerSidebar({
         onToggle={onToggleRequirement}
       />
 
-      {!examMode && briefMode === 'scaffold' && activeQ.scaffoldHints && (
+      {briefMode === 'scaffold' && activeQ.scaffoldHints && (
         <section className="overflow-hidden rounded-lg border border-amber-400/30 bg-amber-400/5">
           <button
             type="button"
@@ -186,38 +185,31 @@ export default function FifteenMarkerSidebar({
         </ul>
       </section>
 
-      {examMode ? (
-        <p className="flex items-center gap-2 rounded-md bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200">
-          <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Model solution and scaffold hints locked in Exam Mode.
-        </p>
-      ) : (
-        <section className="card overflow-hidden">
-          <button
-            type="button"
-            aria-expanded={showModel}
-            onClick={() => setShowModel((m) => !m)}
-            className="flex min-h-11 w-full items-center justify-between px-3 text-sm font-medium hover:bg-hover"
-          >
-            15/15 model solution
-            {showModel ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          </button>
-          {showModel && (
-            <div className="space-y-3 border-t border-line bg-canvas p-3">
-              <button
-                type="button"
-                onClick={() => onLoadModelSolution(activeQ.modelSolution)}
-                className="btn"
-              >
-                Load into editor
-              </button>
-              <pre className="code-font ide-scroller overflow-x-auto whitespace-pre text-xs leading-relaxed text-muted">
-                {activeQ.modelSolution}
-              </pre>
-            </div>
-          )}
-        </section>
-      )}
+      <section className="card overflow-hidden">
+        <button
+          type="button"
+          aria-expanded={showModel}
+          onClick={() => setShowModel((m) => !m)}
+          className="flex min-h-11 w-full items-center justify-between px-3 text-sm font-medium hover:bg-hover"
+        >
+          15/15 model solution
+          {showModel ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+        </button>
+        {showModel && (
+          <div className="space-y-3 border-t border-line bg-canvas p-3">
+            <button
+              type="button"
+              onClick={() => onLoadModelSolution(activeQ.modelSolution)}
+              className="btn"
+            >
+              Load into editor
+            </button>
+            <pre className="code-font ide-scroller overflow-x-auto whitespace-pre text-xs leading-relaxed text-muted">
+              {activeQ.modelSolution}
+            </pre>
+          </div>
+        )}
+      </section>
     </BriefPane>
   );
 }

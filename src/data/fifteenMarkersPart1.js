@@ -1488,7 +1488,7 @@ FOR StudentIdx <- 1 TO ClassSize
   ENDIF
 
   // R3: Output student summary in hours and minutes
-  OUTPUT StudentName[StudentIdx], ": ", DIV(StudentTotal, 60), " hours ", MOD(StudentTotal, 60), " minutes | Days > 300: ", DaysOver300
+  OUTPUT StudentName[StudentIdx], ": ", StudentTotal DIV 60, " hours ", StudentTotal MOD 60, " minutes | Days > 300: ", DaysOver300
 
   ClassTotal <- ClassTotal + StudentTotal
 NEXT StudentIdx

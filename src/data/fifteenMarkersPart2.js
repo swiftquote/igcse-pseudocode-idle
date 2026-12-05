@@ -1539,7 +1539,7 @@ Write a program that meets the following requirements:
 • calculates the total monthly sunshine in whole hours and remaining minutes, and finds the highest daily sunshine recorded
 • outputs the year, month name, total monthly sunshine in hours and minutes, and the highest daily sunshine.`,
     scaffoldHints: `A weather station records daily sunshine minutes in 1D array Sunshine[1:31]. 1D array MonthDays[1:3] stores days in January (31), February (28), and March (31).
-In this scenario, a leap year is a year divisible by 4 with no remainder (MOD(Year, 4) = 0), which updates MonthDays[2] to 29.
+In this scenario, a leap year is a year divisible by 4 with no remainder (Year MOD 4 = 0), which updates MonthDays[2] to 29.
 
 Write a program that:
 • inputs a Year, checks if it is a leap year, and updates MonthDays[2] to 29 (or 28) accordingly
@@ -1573,7 +1573,7 @@ MonthDays[3] <- 31
 // 0984/21 May/June 2026 Q12 — Monthly Sunshine & Leap Year Tracker
 // Pre-set: Sunshine[1:31], MonthDays[1:3] (31, 28, 31)
 
-// R1: Input Year, update MonthDays[2] if MOD(Year, 4) = 0, and input Month ("January"/"February"/"March")
+// R1: Input Year, update MonthDays[2] if Year MOD 4 = 0, and input Month ("January"/"February"/"March")
 
 // R2: Loop 1 TO Days in chosen month; input & validate (0..1440) Sunshine[d], total & track max
 
@@ -1602,7 +1602,7 @@ DECLARE Minutes : INTEGER
 // R1: Input Year, adjust February days if leap year, and determine month length
 OUTPUT "Enter year:"
 INPUT Year
-IF MOD(Year, 4) = 0
+IF Year MOD 4 = 0
   THEN
     MonthDays[2] <- 29
   ELSE
@@ -1639,8 +1639,8 @@ FOR DayIdx <- 1 TO Days
 NEXT DayIdx
 
 // R3: Convert total to hours & minutes and output summary
-Hours <- DIV(TotalMins, 60)
-Minutes <- MOD(TotalMins, 60)
+Hours <- TotalMins DIV 60
+Minutes <- TotalMins MOD 60
 
 OUTPUT "Sunshine summary for ", Month, " ", Year
 OUTPUT "Total sunshine: ", Hours, " hours and ", Minutes, " minutes"

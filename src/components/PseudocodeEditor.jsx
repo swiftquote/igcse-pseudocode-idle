@@ -190,7 +190,6 @@ export default function PseudocodeEditor({
   onStop,
   onResetCode,
   onLoadModelSolution = null,
-  examMode,
   title,
   submitLabel,
   onSubmit,
@@ -203,9 +202,8 @@ export default function PseudocodeEditor({
   const lines = useMemo(() => code.split('\n'), [code]);
   const lineHeightPx = Math.round(fontSize * 1.6);
 
-  // Compute current word prefix for keyword suggestions (hidden in Exam Mode)
+  // Compute current word prefix for keyword suggestions
   const suggestions = useMemo(() => {
-    if (examMode) return [];
     const el = textareaRef.current;
     const cursor = el ? el.selectionStart : code.length;
     const before = code.slice(0, cursor);
@@ -213,7 +211,7 @@ export default function PseudocodeEditor({
     if (!match || match[1].length < 2) return [];
     const prefix = match[1].toUpperCase();
     return ALL_AUTOCOMPLETE.filter((kw) => kw.startsWith(prefix) && kw !== prefix).slice(0, 4);
-  }, [code, examMode]);
+  }, [code]);
 
   // Moving the layers by transform (not scrollTop) keeps them aligned with the
   // textarea even when its scrollbars change the scrollable range.

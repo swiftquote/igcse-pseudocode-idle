@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
   Terminal,
-  ShieldAlert,
-  ShieldCheck,
   Download,
   RotateCcw,
   MoreHorizontal,
@@ -44,8 +42,6 @@ export default function TopBar({
   maxFont,
   onDecreaseFont,
   onIncreaseFont,
-  examMode,
-  onToggleExamMode,
   onExportProgress,
   onResetProgress,
   completedCoreCount,
@@ -72,9 +68,7 @@ export default function TopBar({
   return (
     <header
       onKeyDown={(e) => e.key === 'Escape' && closeMenu()}
-      className={`hide-when-cramped @container relative z-30 select-none border-b bg-panel ${
-        examMode ? 'border-amber-400/60' : 'border-line'
-      }`}
+      className="hide-when-cramped @container relative z-30 select-none border-b border-line bg-panel"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-1.5 @5xl:flex-nowrap">
         <div className="flex shrink-0 items-center gap-2">
@@ -181,20 +175,6 @@ export default function TopBar({
               A+
             </button>
           </div>
-
-          <button
-            type="button"
-            aria-pressed={examMode}
-            onClick={onToggleExamMode}
-            className={`btn ${
-              examMode ? 'border-amber-400/60 bg-amber-400/15 text-amber-200' : ''
-            }`}
-            title="Exam Mode hides tips, model solutions and keyword suggestions"
-          >
-            {examMode ? <ShieldAlert className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-            <span className="hidden @2xl:inline">{examMode ? 'Exam Mode on' : 'Exam Mode'}</span>
-            <span className="@2xl:hidden">Exam</span>
-          </button>
 
           <button
             type="button"

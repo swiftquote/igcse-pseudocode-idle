@@ -372,7 +372,7 @@ export function tokenize(source, options = {}) {
     }
     if (ch === '%') {
       throw new PseudocodeError(
-        `Invalid operator '%'. Cambridge 0478 pseudocode uses 'MOD' (e.g., MOD(A, B) or A MOD B).`,
+        `Invalid operator '%'. Cambridge 0478 pseudocode uses 'MOD' (e.g., A MOD B).`,
         line,
         col,
         'SyntaxError'

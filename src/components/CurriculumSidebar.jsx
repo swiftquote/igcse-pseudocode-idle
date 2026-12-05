@@ -6,7 +6,6 @@ import {
   Unlock,
   ChevronDown,
   ChevronRight,
-  ShieldAlert,
   Check,
   X,
   BookOpen,
@@ -83,7 +82,7 @@ UNTIL Age >= 0 AND Age <= 120`,
 SUBSTRING(Str, StartPos, Length)  // 1-based
 UCASE(Str)   LCASE(Str)
 ROUND(RealVal, DecimalPlaces)
-RANDOM()     DIV(a, b)   MOD(a, b)`,
+RANDOM()     a DIV b     a MOD b`,
   },
   {
     title: 'Procedures & Functions',
@@ -185,7 +184,6 @@ export default function CurriculumSidebar({
   unlockAll,
   onToggleUnlockAll,
   isTeacher = false,
-  examMode,
   constraintResults,
   isScratchpad,
   compact,
@@ -208,9 +206,7 @@ export default function CurriculumSidebar({
   const completedCount = completedIds.length;
   const totalCount = challenges.length;
   const activeChallenge = challenges.find((c) => c.id === activeChallengeId) || challenges[0];
-
-  // Automatically fall back to Task if Exam Mode hides the Hints tab
-  const effectiveTab = examMode && detailTab === 'hints' ? 'task' : detailTab;
+  const effectiveTab = detailTab;
 
   // Challenge 1 is always unlocked; Teacher Mode unlocks all 25 automatically
   const isUnlocked = (idx) => {
@@ -356,22 +352,20 @@ export default function CurriculumSidebar({
               <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Syntax &amp; Guide
             </button>
-            {!examMode && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={effectiveTab === 'hints'}
-                onClick={() => setDetailTab('hints')}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 font-medium transition-colors ${
-                  effectiveTab === 'hints'
-                    ? 'bg-amber-400/15 text-amber-200 shadow-xs'
-                    : 'text-muted hover:text-fg'
-                }`}
-              >
-                <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Hints
-              </button>
-            )}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={effectiveTab === 'hints'}
+              onClick={() => setDetailTab('hints')}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 font-medium transition-colors ${
+                effectiveTab === 'hints'
+                  ? 'bg-amber-400/15 text-amber-200 shadow-xs'
+                  : 'text-muted hover:text-fg'
+              }`}
+            >
+              <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Hints
+            </button>
           </div>
 
           <header>
@@ -410,42 +404,28 @@ export default function CurriculumSidebar({
                 </ul>
               </section>
 
-              {examMode ? (
-                <p className="flex items-center gap-2 rounded-md bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200">
-                  <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Examiner tip and hints hidden in Exam Mode.
-                </p>
-              ) : (
-                <section className="card overflow-hidden">
-                  <button
-                    type="button"
-                    aria-expanded={tipOpen}
-                    onClick={() => setTipOpen((prev) => !prev)}
-                    className="flex min-h-11 w-full items-center justify-between px-3 text-sm font-medium hover:bg-hover"
-                  >
-                    Examiner tip
-                    {tipOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                  </button>
-                  {tipOpen && (
-                    <p className="border-t border-line p-3 text-sm leading-relaxed text-muted">
-                      {activeChallenge.examinerTip}
-                    </p>
-                  )}
-                </section>
-              )}
+              <section className="card overflow-hidden">
+                <button
+                  type="button"
+                  aria-expanded={tipOpen}
+                  onClick={() => setTipOpen((prev) => !prev)}
+                  className="flex min-h-11 w-full items-center justify-between px-3 text-sm font-medium hover:bg-hover"
+                >
+                  Examiner tip
+                  {tipOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                </button>
+                {tipOpen && (
+                  <p className="border-t border-line p-3 text-sm leading-relaxed text-muted">
+                    {activeChallenge.examinerTip}
+                  </p>
+                )}
+              </section>
             </>
           )}
 
           {effectiveTab === 'guide' && (
             <div className="space-y-4">
-              {examMode && (
-                <p className="flex items-center gap-2 rounded-md bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200">
-                  <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Concept guide and example hidden in Exam Mode.
-                </p>
-              )}
-
-              {activeChallenge.conceptGuide && !examMode && (
+              {activeChallenge.conceptGuide && (
                 <section className="card space-y-3 p-3">
                   <div className="space-y-1.5">
                     <h3 className="section-label text-sky-300">Concept explanation</h3>
@@ -492,7 +472,7 @@ export default function CurriculumSidebar({
             </div>
           )}
 
-          {effectiveTab === 'hints' && !examMode && (
+          {effectiveTab === 'hints' && (
             <div className="space-y-3">
               <section className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 space-y-2.5">
                 <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-amber-200">

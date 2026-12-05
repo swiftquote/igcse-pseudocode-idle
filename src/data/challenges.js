@@ -115,17 +115,17 @@ Output:
       { label: 'Must use MOD operator/routine', check: 'hasOperator', target: 'MOD' },
     ],
     examinerTip:
-      'In Cambridge 0478, you can write either DIV(TotalMinutes, 60) or TotalMinutes DIV 60, and MOD(TotalMinutes, 60) or TotalMinutes MOD 60. Never use / for whole hours!',
+      'Use infix DIV for whole hours (TotalMinutes DIV 60) and MOD for remaining minutes (TotalMinutes MOD 60). Never use / for whole hours!',
     conceptGuide: {
       explanation:
-        'DIV returns the whole-number quotient of integer division (discarding any remainder), while MOD returns the remainder. Both can be written as functions DIV(a, b) / MOD(a, b) or infix operators.',
+        'DIV returns the whole-number quotient of integer division (discarding any remainder), while MOD returns the remainder. Both are used as infix operators: a DIV b and a MOD b.',
       syntaxExample: `DECLARE TotalDays : INTEGER
 DECLARE Weeks : INTEGER
 DECLARE ExtraDays : INTEGER
 
 TotalDays <- 17
-Weeks <- DIV(TotalDays, 7)      // 2
-ExtraDays <- MOD(TotalDays, 7)  // 3`,
+Weeks <- TotalDays DIV 7      // 2
+ExtraDays <- TotalDays MOD 7  // 3`,
     },
     starterCode: `// Convert Minutes to Hours & Minutes
 DECLARE TotalMinutes : INTEGER
@@ -142,8 +142,8 @@ DECLARE Hours : INTEGER
 DECLARE Mins : INTEGER
 
 INPUT TotalMinutes
-Hours <- DIV(TotalMinutes, 60)
-Mins <- MOD(TotalMinutes, 60)
+Hours <- TotalMinutes DIV 60
+Mins <- TotalMinutes MOD 60
 OUTPUT Hours
 OUTPUT Mins`,
     testCases: [
@@ -312,7 +312,7 @@ Output:
       { label: 'Must use MOD', check: 'hasOperator', target: 'MOD' },
     ],
     examinerTip:
-      'Use DIV(TotalSweets, BagSize) for the whole bags and MOD(TotalSweets, BagSize) for the remainder. Multiply FullBags by BagPrice for revenue.',
+      'Use TotalSweets DIV BagSize for the whole bags and TotalSweets MOD BagSize for the remainder. Multiply FullBags by BagPrice for revenue.',
     conceptGuide: {
       explanation:
         'Combining CONSTANT values with DIV and MOD makes packing and pricing calculations easy to read and update. Multiply the integer quotient by the unit price for total cost or revenue.',
@@ -323,8 +323,8 @@ DECLARE Boxes : INTEGER
 DECLARE Spare : INTEGER
 
 INPUT Eggs
-Boxes <- DIV(Eggs, BoxSize)
-Spare <- MOD(Eggs, BoxSize)
+Boxes <- Eggs DIV BoxSize
+Spare <- Eggs MOD BoxSize
 OUTPUT ROUND(Boxes * BoxCost, 2)`,
     },
     starterCode: `// Sweet Bag Packer
@@ -348,8 +348,8 @@ DECLARE Leftover : INTEGER
 DECLARE Revenue : REAL
 
 INPUT TotalSweets
-FullBags <- DIV(TotalSweets, BagSize)
-Leftover <- MOD(TotalSweets, BagSize)
+FullBags <- TotalSweets DIV BagSize
+Leftover <- TotalSweets MOD BagSize
 Revenue <- FullBags * BagPrice
 OUTPUT FullBags
 OUTPUT Leftover
@@ -627,11 +627,11 @@ Leap Year`,
       { label: 'Must use OR', check: 'hasOperator', target: 'OR' },
     ],
     examinerTip:
-      'Remember <> means "not equal to". Use parentheses to group the compound condition clearly: IF (MOD(Year, 400) = 0) OR (MOD(Year, 4) = 0 AND MOD(Year, 100) <> 0).',
+      'Remember <> means "not equal to". Use parentheses to group the compound condition clearly: IF (Year MOD 400 = 0) OR (Year MOD 4 = 0 AND Year MOD 100 <> 0).',
     conceptGuide: {
       explanation:
-        'Use <> for "not equal to" and parentheses to make compound AND / OR logic explicit. Checking MOD(Value, Divisor) = 0 tests whether Value is evenly divisible by Divisor.',
-      syntaxExample: `IF (MOD(Num, 10) = 0) OR (MOD(Num, 2) = 0 AND MOD(Num, 3) <> 0)
+        'Use <> for "not equal to" and parentheses to make compound AND / OR logic explicit. Checking Value MOD Divisor = 0 tests whether Value is evenly divisible by Divisor.',
+      syntaxExample: `IF (Num MOD 10 = 0) OR (Num MOD 2 = 0 AND Num MOD 3 <> 0)
   THEN
     OUTPUT "Match"
   ELSE
@@ -650,7 +650,7 @@ INPUT Year
 
 INPUT Year
 
-IF (MOD(Year, 400) = 0) OR (MOD(Year, 4) = 0 AND MOD(Year, 100) <> 0)
+IF (Year MOD 400 = 0) OR (Year MOD 4 = 0 AND Year MOD 100 <> 0)
   THEN
     OUTPUT "Leap Year"
   ELSE
@@ -1564,7 +1564,7 @@ INPUT Limit
 
 `,
     referenceSolution: `FUNCTION IsEven(Num : INTEGER) RETURNS BOOLEAN
-  IF MOD(Num, 2) = 0
+  IF Num MOD 2 = 0
     THEN
       RETURN TRUE
     ELSE
