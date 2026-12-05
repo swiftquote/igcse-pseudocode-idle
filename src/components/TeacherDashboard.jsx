@@ -1,7 +1,56 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { Upload, Download, Users, Trash2 } from 'lucide-react';
 import Leaderboard from './Leaderboard.jsx';
+import StudentCodeDialog from './StudentCodeDialog.jsx';
 import { markTone } from './marks.js';
+
+// Demo students' Core Challenge progress, as challenge positions (1-based)
+const DEMO_CORE_PROGRESS = {
+  'demo-1': { completed: 25, inProgress: [] },
+  'demo-2': { completed: 18, inProgress: [19, 20] },
+  'demo-3': { completed: 20, inProgress: [21] },
+};
+
+function withDemoCoreProgress(student, challenges) {
+  const { completed, inProgress } = DEMO_CORE_PROGRESS[student.id];
+  const done = challenges.slice(0, completed);
+  const drafts = {};
+  for (const ch of done) drafts[ch.id] = ch.referenceSolution;
+  for (const n of inProgress) {
+    const ch = challenges[n - 1];
+    drafts[ch.id] = `${ch.starterCode.trimEnd()}\n\n// Still working on this part\n`;
+  }
+  return { ...student, completedChallenges: done.map((ch) => ch.id), drafts };
+}
+
+/** 'complete', 'progress' (saved code that differs from the starter) or 'none'. */
+function challengeStatus(student, challenge) {
+  if (student.completedChallenges?.includes(challenge.id)) return 'complete';
+  const draft = student.drafts?.[challenge.id];
+  if (draft != null && draft.trim() !== challenge.starterCode.trim()) return 'progress';
+  return 'none';
+}
+
+const STATUS_BADGE = {
+  complete: { symbol: '✓', label: 'completed', className: 'bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30' },
+  progress: { symbol: '…', label: 'in progress', className: 'bg-amber-500/20 text-amber-200 hover:bg-amber-500/30' },
+};
+
+function ViewTab({ selected, onClick, children }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={selected}
+      onClick={onClick}
+      className={`rounded px-3 py-1.5 font-medium transition-colors touch:min-h-11 ${
+        selected ? 'bg-raised text-fg shadow-xs' : 'text-muted hover:text-fg'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
 
 const DEMO_STUDENTS = [
   {
@@ -60,15 +109,19 @@ const DEMO_STUDENTS = [
 export default function TeacherDashboard({
   view, // 'leaderboard' | 'dashboard'
   fifteenMarkers,
+  challenges,
   totalCoreChallenges,
   currentStudent,
   importedStudents,
   onImportStudents,
   onClearImported,
   onOpenFifteenMarker,
+  onOpenChallenge,
 }) {
   const fileInputRef = useRef(null);
   const [showDemoCohort, setShowDemoCohort] = useState(false);
+  const [markbookView, setMarkbookView] = useState('fifteen'); // 'fifteen' | 'core'
+  const [openCode, setOpenCode] = useState(null); // { student, challenge, status }
 
   const handleFilesSelected = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -83,6 +136,8 @@ export default function TeacherDashboard({
           studentName:
             json.studentName || file.name.replace(/\.json$/i, '') || 'Imported Student',
           completedCoreCount: Array.isArray(json.completedIds) ? json.completedIds.length : 0,
+          completedChallenges: Array.isArray(json.completedIds) ? json.completedIds : [],
+          drafts: json.drafts && typeof json.drafts === 'object' ? json.drafts : {},
           fifteenScores: json.fifteenScores || {},
         });
       } catch {
@@ -100,7 +155,7 @@ export default function TeacherDashboard({
     const raw = [
       { ...currentStudent, isCurrent: true },
       ...importedStudents,
-      ...(showDemoCohort ? DEMO_STUDENTS : []),
+      ...(showDemoCohort ? DEMO_STUDENTS.map((s) => withDemoCoreProgress(s, challenges)) : []),
     ];
 
     return raw
@@ -127,6 +182,7 @@ export default function TeacherDashboard({
         const avg15 = attempted > 0 ? (total15 / attempted).toFixed(1) : '0.0';
         return {
           ...s,
+          completedCoreCount: s.completedChallenges?.length ?? s.completedCoreCount ?? 0,
           total15,
           totalAO2,
           totalAO3,
@@ -136,7 +192,7 @@ export default function TeacherDashboard({
         };
       })
       .sort((a, b) => b.total15 - a.total15 || b.completedCoreCount - a.completedCoreCount);
-  }, [currentStudent, importedStudents, showDemoCohort, fifteenMarkers]);
+  }, [currentStudent, importedStudents, showDemoCohort, fifteenMarkers, challenges]);
 
   const max15Total = fifteenMarkers.length * 15; // 330
 
@@ -247,14 +303,31 @@ export default function TeacherDashboard({
           />
         ) : (
           <section className="space-y-2">
+            <div
+              role="tablist"
+              aria-label="Markbook view"
+              className="inline-flex rounded-md border border-line bg-canvas p-0.5 text-sm"
+            >
+              <ViewTab selected={markbookView === 'fifteen'} onClick={() => setMarkbookView('fifteen')}>
+                15-Marker Lab ({fifteenMarkers.length})
+              </ViewTab>
+              <ViewTab selected={markbookView === 'core'} onClick={() => setMarkbookView('core')}>
+                Core Challenges ({challenges.length})
+              </ViewTab>
+            </div>
             <p className="text-sm text-muted">
-              Each cell is the mark out of 15, with AO2 + AO3 below. Select a question number to open
-              it.
+              {markbookView === 'fifteen'
+                ? 'Each cell is the mark out of 15, with AO2 + AO3 below. Select a question number to open it.'
+                : '✓ completed, … in progress, – not started. Select a ✓ or … to see the student’s code, or a challenge number to open it.'}
             </p>
             <div
               tabIndex={0}
               role="region"
-              aria-label="Marks by student and question"
+              aria-label={
+                markbookView === 'fifteen'
+                  ? 'Marks by student and question'
+                  : 'Core Challenge progress by student'
+              }
               className="trace-table-wrapper ide-scroller rounded-lg border border-line"
             >
               <table className="trace-table text-base tabular-nums">
@@ -266,19 +339,38 @@ export default function TeacherDashboard({
                     >
                       Student
                     </th>
-                    <th
-                      scope="col"
-                      className="whitespace-nowrap border-b border-line-strong bg-raised px-4 py-3 text-right font-semibold"
-                    >
-                      Total
-                    </th>
+                    {markbookView === 'fifteen' && (
+                      <th
+                        scope="col"
+                        className="whitespace-nowrap border-b border-line-strong bg-raised px-4 py-3 text-right font-semibold"
+                      >
+                        Total
+                      </th>
+                    )}
                     <th
                       scope="col"
                       className="whitespace-nowrap border-b border-r border-line-strong bg-raised px-4 py-3 text-right font-semibold"
                     >
                       Challenges
                     </th>
-                    {fifteenMarkers.map((q) => (
+                    {markbookView === 'core' &&
+                      challenges.map((ch) => (
+                        <th
+                          key={ch.id}
+                          scope="col"
+                          className="border-b border-line-strong bg-raised p-0 text-center"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => onOpenChallenge(ch.id)}
+                            title={`Open ${ch.number}. ${ch.title}`}
+                            className="min-h-12 w-full min-w-14 px-2 font-mono font-semibold text-accent hover:bg-hover"
+                          >
+                            C{ch.number}
+                          </button>
+                        </th>
+                      ))}
+                    {markbookView === 'fifteen' && fifteenMarkers.map((q) => (
                       <th
                         key={q.id}
                         scope="col"
@@ -305,15 +397,47 @@ export default function TeacherDashboard({
                       >
                         {student.studentName}
                       </th>
-                      <td className="whitespace-nowrap border-b border-line px-4 py-2 text-right font-mono text-lg font-bold">
-                        {student.total15}
-                        <span className="text-sm font-normal text-faint"> / {max15Total}</span>
+                      {markbookView === 'fifteen' && (
+                        <td className="whitespace-nowrap border-b border-line px-4 py-2 text-right font-mono text-lg font-bold">
+                          {student.total15}
+                          <span className="text-sm font-normal text-faint"> / {max15Total}</span>
+                        </td>
+                      )}
+                      <td className="whitespace-nowrap border-b border-r border-line p-0 text-right font-mono">
+                        <button
+                          type="button"
+                          onClick={() => setMarkbookView('core')}
+                          title={`See which Core Challenges ${student.studentName} has completed`}
+                          className="min-h-11 w-full px-4 py-2 text-right hover:bg-hover"
+                        >
+                          {student.completedCoreCount}
+                          <span className="text-sm text-faint"> / {totalCoreChallenges}</span>
+                        </button>
                       </td>
-                      <td className="whitespace-nowrap border-b border-r border-line px-4 py-2 text-right font-mono">
-                        {student.completedCoreCount}
-                        <span className="text-sm text-faint"> / {totalCoreChallenges}</span>
-                      </td>
-                      {fifteenMarkers.map((q) => {
+                      {markbookView === 'core' &&
+                        challenges.map((ch) => {
+                          const status = challengeStatus(student, ch);
+                          const badge = STATUS_BADGE[status];
+                          return (
+                            <td key={ch.id} className="border-b border-line p-1 text-center font-mono">
+                              {badge ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setOpenCode({ student, challenge: ch, status })}
+                                  aria-label={`${student.studentName}, C${ch.number} ${ch.title}: ${badge.label}. View code`}
+                                  className={`min-h-10 w-full rounded text-lg font-bold ${badge.className}`}
+                                >
+                                  {badge.symbol}
+                                </button>
+                              ) : (
+                                <span className="text-line-strong" aria-label="not started">
+                                  –
+                                </span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      {markbookView === 'fifteen' && fifteenMarkers.map((q) => {
                         const sc = student.fifteenScores?.[q.id];
                         const attempted = sc && sc.totalMarks > 0;
                         return (
@@ -339,6 +463,16 @@ export default function TeacherDashboard({
           </section>
         )}
       </div>
+
+      {openCode && (
+        <StudentCodeDialog
+          studentName={openCode.student.studentName}
+          challenge={openCode.challenge}
+          status={openCode.status}
+          code={openCode.student.drafts?.[openCode.challenge.id]}
+          onClose={() => setOpenCode(null)}
+        />
+      )}
     </main>
   );
 }

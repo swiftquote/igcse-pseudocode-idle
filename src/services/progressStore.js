@@ -102,6 +102,8 @@ function listAllStudentRecords() {
         id: `student:${rec.username}`,
         studentName: rec.username,
         completedCoreCount: rec.completedChallenges.length,
+        completedChallenges: rec.completedChallenges,
+        drafts: rec.drafts,
         fifteenScores: rec.fifteenMarkerScores,
         lastActive: rec.lastActive,
       };

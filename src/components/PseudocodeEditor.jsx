@@ -38,7 +38,7 @@ const ALL_AUTOCOMPLETE = [
 // Keeps focus (and the iPad keyboard) in the editor while a toolbar key is tapped.
 const keepEditorFocus = (e) => e.preventDefault();
 
-function highlightLine(lineText) {
+export function highlightLine(lineText) {
   if (!lineText) return '\u00A0';
 
   const parts = [];

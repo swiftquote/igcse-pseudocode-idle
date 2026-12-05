@@ -600,16 +600,23 @@ export default function App() {
         <TeacherDashboard
           view={workspace}
           fifteenMarkers={FIFTEEN_MARKERS}
+          challenges={CHALLENGES}
           totalCoreChallenges={CHALLENGES.length}
           currentStudent={{
             id: 'local-teacher',
             studentName: currentUser.username,
             completedCoreCount: completedIds.length,
+            completedChallenges: completedIds,
+            drafts,
             fifteenScores,
           }}
           importedStudents={mergedClassStudents}
           onImportStudents={(list) => setImportedStudents((prev) => [...prev, ...list])}
           onClearImported={() => setImportedStudents([])}
+          onOpenChallenge={(id) => {
+            setWorkspace('core');
+            handleSelectChallenge(id);
+          }}
           onOpenFifteenMarker={(qId) => {
             setWorkspace('fifteen');
             setMode('challenge');
