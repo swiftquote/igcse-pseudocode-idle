@@ -1,0 +1,162 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Database: ai-studio-58581619-1dba-4172-8c5a-59bd156a4a7b
+// Auth Model: Explicitly unauthenticated zero-friction classroom web app
+//             (GitHub Pages; no Firebase Auth). Only non-sensitive classroom
+//             progress and pseudocode drafts are stored here — never store
+//             PII (emails, phone numbers, passwords, or PINs).
+//
+// Collection: students
+// Document ID: {username}
+//   - Must match ^[a-z]+([-'a-z]*)\.[a-z]+([-'a-z]*)$
+//   - Max length: 64 characters
+//   - Cannot be 'mohammed.ismail' (reserved teacher identifier)
+//
+// Fields (strict schema — 9 required fields + 1 optional field, no extra fields allowed):
+//   - username: string (required, immutable, must equal document ID {username})
+//   - completedChallenges: list (required, max 30 entries) - completed core challenge IDs
+//   - fifteenMarkerScores: map (required, max 30 entries) - 15-marker grading records
+//   - drafts: map (required, max 30 entries) - core challenge pseudocode drafts
+//   - fifteenDrafts: map (required, max 30 entries) - 15-marker pseudocode drafts
+//   - fifteenTicks: map (optional, max 30 entries) - 15-marker requirement checklist ticks
+//   - scratchpadCode: string | null (required, max 20,000 chars if string) - scratchpad code
+//   - activeChallengeId: string | null (required, max 40 chars if string) - active core ID
+//   - activeFifteenId: string | null (required, max 40 chars if string) - active 15-marker ID
+//   - lastActive: string (required, 1..64 chars) - ISO 8601 timestamp string
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Validate that a student username matches firstname.surname, fits within
+    // 64 characters, and is not the reserved teacher username.
+    function isValidStudentUsername(username) {
+      return username is string &&
+        username.size() <= 64 &&
+        username != 'mohammed.ismail' &&
+        username.matches("^[a-z]+([-'a-z]*)\\.[a-z]+([-'a-z]*)$");
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that all required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate a nullable string with a maximum character limit
+    function isNullableStringWithMaxSize(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    // Validate a list with a maximum element count
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // Validate a map with a maximum key count
+    function isValidMap(mapVal, maxSize) {
+      return mapVal is map && mapVal.size() <= maxSize;
+    }
+
+    // Validate an optional map field with a maximum key count
+    function isValidOptionalMap(data, field, maxSize) {
+      return !(field in data) || isValidMap(data[field], maxSize);
+    }
+
+    // ===============================================================
+    // Domain Validators (used in BOTH create and update)
+    // ===============================================================
+
+    function isValidStudentDoc(data, username) {
+      let allowedFields = [
+        'username',
+        'completedChallenges',
+        'fifteenMarkerScores',
+        'drafts',
+        'fifteenDrafts',
+        'fifteenTicks',
+        'scratchpadCode',
+        'activeChallengeId',
+        'activeFifteenId',
+        'lastActive'
+      ];
+
+      let requiredFields = [
+        'username',
+        'completedChallenges',
+        'fifteenMarkerScores',
+        'drafts',
+        'fifteenDrafts',
+        'scratchpadCode',
+        'activeChallengeId',
+        'activeFifteenId',
+        'lastActive'
+      ];
+
+      return isValidStudentUsername(username) &&
+        hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(requiredFields) &&
+        data.username is string &&
+        data.username == username &&
+        isValidList(data.completedChallenges, 30) &&
+        isValidMap(data.fifteenMarkerScores, 30) &&
+        isValidMap(data.drafts, 30) &&
+        isValidMap(data.fifteenDrafts, 30) &&
+        isValidOptionalMap(data, 'fifteenTicks', 30) &&
+        isNullableStringWithMaxSize(data.scratchpadCode, 20000) &&
+        isNullableStringWithMaxSize(data.activeChallengeId, 40) &&
+        isNullableStringWithMaxSize(data.activeFifteenId, 40) &&
+        data.lastActive is string &&
+        data.lastActive.size() > 0 &&
+        data.lastActive.size() <= 64;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /students/{username} {
+      // Single-document reads are restricted to valid student usernames.
+      allow get: if isValidStudentUsername(username);
+
+      // Collection listing is permitted for the Teacher Dashboard & Live
+      // Leaderboard onSnapshot(collection(db, 'students')) query. (Firestore
+      // rules are not filters: constraining `list` on {username}.matches(...)
+      // would reject unfiltered collection queries with PERMISSION_DENIED.)
+      allow list: if true;
+
+      // Both create and update invoke the full domain validator to prevent
+      // schema pollution, type juggling, and update-bypass attacks.
+      allow create: if isValidStudentDoc(request.resource.data, username);
+
+      allow update: if isValidStudentDoc(request.resource.data, username) &&
+        areImmutableFieldsUnchanged(['username']);
+
+      // Progress resets use `update` with empty lists/maps; deletes are denied.
+      allow delete: if false;
+    }
+
+    // Default deny for all other collections, documents, and subcollections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
