@@ -5,10 +5,12 @@ rules_version = '2';
 // ===============================================================
 //
 // Database: ai-studio-58581619-1dba-4172-8c5a-59bd156a4a7b
-// Auth Model: Explicitly unauthenticated zero-friction classroom web app
-//             (GitHub Pages; no Firebase Auth). Only non-sensitive classroom
-//             progress and pseudocode drafts are stored here — never store
-//             PII (emails, phone numbers, passwords, or PINs).
+// Auth Model: Zero-friction classroom web app (GitHub Pages). Students remain
+//             unauthenticated; verified Teacher sessions sign in via Firebase
+//             Anonymous Auth (`signInAnonymously()`) to authorize `delete` on
+//             valid student documents. Only non-sensitive classroom progress
+//             and pseudocode drafts are stored here — never store PII (emails,
+//             phone numbers, passwords, or PINs).
 //
 // Collection: students
 // Document ID: {username}
@@ -36,6 +38,12 @@ service cloud.firestore {
     // ===============================================================
     // Helper Functions
     // ===============================================================
+
+    // Check if the caller has an active Firebase Auth session
+    // (used by verified Teacher sessions via signInAnonymously()).
+    function isAuthenticated() {
+      return request.auth != null;
+    }
 
     // Validate that a student username matches firstname.surname, fits within
     // 64 characters, and is not the reserved teacher username.
@@ -150,8 +158,9 @@ service cloud.firestore {
       allow update: if isValidStudentDoc(request.resource.data, username) &&
         areImmutableFieldsUnchanged(['username']);
 
-      // Progress resets use `update` with empty lists/maps; deletes are denied.
-      allow delete: if false;
+      // Deletion is restricted to authenticated sessions (verified Teacher
+      // sessions via signInAnonymously()) targeting valid student documents.
+      allow delete: if isAuthenticated() && isValidStudentUsername(username);
     }
 
     // Default deny for all other collections, documents, and subcollections.

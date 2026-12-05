@@ -1,11 +1,11 @@
-import { collection, doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, getDoc, setDoc, deleteDoc, onSnapshot } from 'firebase/firestore';
 import {
   TEACHER_USERNAME,
   normalizeUsername,
   isValidUsername,
   isTeacherUsername,
 } from '../config/teacherAuth.js';
-import { db, isFirestoreEnabled } from '../config/firebase.js';
+import { db, isFirestoreEnabled, ensureTeacherFirebaseAuth } from '../config/firebase.js';
 
 const STUDENTS_COLLECTION = 'students';
 const USER_PREFIX = 'igcse_progress_v1:';
@@ -371,6 +371,40 @@ export async function saveFifteenMarkerTicks(username, questionId, ticked) {
   });
   scheduleFirestoreDraftPush(clean);
   return updated;
+}
+
+/**
+ * Deletes a student's record from Firestore (teacher-authenticated) and localStorage cache.
+ */
+export async function deleteStudentRecord(username) {
+  const clean = normalizeUsername(username);
+  if (!clean || isTeacherUsername(clean)) return false;
+
+  const pending = draftSyncTimers.get(clean);
+  if (pending) {
+    clearTimeout(pending);
+    draftSyncTimers.delete(clean);
+  }
+
+  try {
+    localStorage.removeItem(`${USER_PREFIX}${clean}`);
+    const nextIndex = readIndex().filter((u) => u !== clean);
+    localStorage.setItem(INDEX_KEY, JSON.stringify(nextIndex));
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (canSyncToFirestore(clean)) {
+    try {
+      await ensureTeacherFirebaseAuth();
+      await deleteDoc(doc(db, STUDENTS_COLLECTION, clean));
+    } catch (err) {
+      console.warn(`[progressStore] Firestore delete failed for ${clean}:`, err?.message || err);
+    }
+  }
+
+  notifyLocalSubscribers();
+  return true;
 }
 
 /**

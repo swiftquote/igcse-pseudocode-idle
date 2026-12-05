@@ -1,4 +1,9 @@
 {
+  "auth": {
+    "providers": {
+      "anonymous": true
+    }
+  },
   "firestore": {
     "database": "ai-studio-58581619-1dba-4172-8c5a-59bd156a4a7b",
     "rules": "firestore.rules"

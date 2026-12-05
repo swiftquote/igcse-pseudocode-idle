@@ -24,12 +24,14 @@ import ExecutionPanel from './components/ExecutionPanel.jsx';
 import TeacherDashboard from './components/TeacherDashboard.jsx';
 import LoginModal from './components/LoginModal.jsx';
 import { loadActiveUser, clearActiveUser } from './config/teacherAuth.js';
+import { ensureTeacherFirebaseAuth, signOutFirebaseAuth } from './config/firebase.js';
 import {
   loadProgress,
   saveDraftsAndSelection,
   saveChallengeComplete,
   saveFifteenMarkerScore,
   saveFifteenMarkerTicks,
+  deleteStudentRecord,
   resetUserProgress,
   subscribeAllStudents,
 } from './services/progressStore.js';
@@ -157,12 +159,14 @@ export default function App() {
     }
   }, [isTeacher, workspace]);
 
-  // Subscribe to all student progress records when signed in as Teacher
+  // Subscribe to all student progress records when signed in as Teacher, and sync teacher Firebase Auth
   useEffect(() => {
     if (!isTeacher) {
+      signOutFirebaseAuth();
       setStoreStudents([]);
       return undefined;
     }
+    ensureTeacherFirebaseAuth();
     return subscribeAllStudents(setStoreStudents);
   }, [isTeacher]);
 
@@ -222,6 +226,7 @@ export default function App() {
 
   const handleLogout = () => {
     clearActiveUser();
+    signOutFirebaseAuth();
     progressReadyForRef.current = null;
     setCurrentUser(null);
     setShowSwitchModal(false);
@@ -613,6 +618,13 @@ export default function App() {
           importedStudents={mergedClassStudents}
           onImportStudents={(list) => setImportedStudents((prev) => [...prev, ...list])}
           onClearImported={() => setImportedStudents([])}
+          onDeleteStudent={async (username) => {
+            await deleteStudentRecord(username);
+            const target = String(username || '').toLowerCase();
+            setImportedStudents((prev) =>
+              prev.filter((s) => String(s.studentName || '').toLowerCase() !== target)
+            );
+          }}
           onOpenChallenge={(id) => {
             setWorkspace('core');
             handleSelectChallenge(id);

@@ -115,6 +115,7 @@ export default function TeacherDashboard({
   importedStudents,
   onImportStudents,
   onClearImported,
+  onDeleteStudent,
   onOpenFifteenMarker,
   onOpenChallenge,
 }) {
@@ -393,9 +394,26 @@ export default function TeacherDashboard({
                     <tr key={student.id}>
                       <th
                         scope="row"
-                        className="max-w-64 truncate border-b border-r border-line bg-panel px-4 py-2 text-left font-semibold"
+                        className="max-w-64 border-b border-r border-line bg-panel px-4 py-2 text-left font-semibold"
                       >
-                        {student.studentName}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate">{student.studentName}</span>
+                          {onDeleteStudent && !student.isDemo && student.id !== 'local-teacher' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(`Remove ${student.studentName} from the class markbook?`)) {
+                                  onDeleteStudent(student.studentName);
+                                }
+                              }}
+                              title={`Remove ${student.studentName} from the class markbook`}
+                              aria-label={`Remove ${student.studentName}`}
+                              className="shrink-0 rounded p-1 text-faint transition-colors hover:bg-rose-500/15 hover:text-rose-300"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
                       </th>
                       {markbookView === 'fifteen' && (
                         <td className="whitespace-nowrap border-b border-line px-4 py-2 text-right font-mono text-lg font-bold">
