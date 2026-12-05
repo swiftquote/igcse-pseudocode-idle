@@ -108,7 +108,7 @@ Output:
 15`,
     ioFormat: {
       input: 'Line 1: TotalMinutes (INTEGER)',
-      output: 'Line 1: Hours (INTEGER)\nLine 2: RemainingMinutes (INTEGER)',
+      output: 'Line 1: Hours (INTEGER)\nLine 2: Mins (INTEGER)',
     },
     constraints: [
       { label: 'Must use DIV operator/routine', check: 'hasOperator', target: 'DIV' },
@@ -1106,7 +1106,7 @@ ENDIF`,
     topic: '8.1.4(c)(d) Pre-Condition WHILE Growth Loop',
     scenario: `Write a program that:
 1. Asks the user to input a starting balance and then a target balance (both REAL).
-2. Uses a WHILE loop to count how many years it takes to reach or pass the target, if the balance doubles every year.
+2. Uses a WHILE loop to count how many years it takes to reach or pass the target, if the balance doubles every year. If the starting balance has already reached the target, the answer is 0 years.
 3. Uses ROUND() to round the final balance to 2 decimal places.
 4. Outputs the number of years on line 1 and the final balance on line 2 (numbers only).
 
@@ -1186,7 +1186,7 @@ OUTPUT ROUND(Balance, 2)`,
     topic: '8.1.4(e) String Manipulation (1-Based SUBSTRING)',
     scenario: `Write a program that:
 1. Asks the user to input their first name and then their last name (both STRING).
-2. Uses SUBSTRING(), UCASE() and LCASE() to create a username: the first letter of the first name in upper case, followed by the first 3 letters of the last name in lower case.
+2. Uses SUBSTRING(), UCASE() and LCASE() to create a username: the first letter of the first name in upper case, followed by the first 3 letters of the last name in lower case. If the last name has fewer than 3 letters, use all of it.
 3. Outputs the username on line 1.
 4. Uses LENGTH() to output the number of characters in the username on line 2 (number only).
 
@@ -1687,7 +1687,7 @@ CALL DisplayLine(Item2, Qty2, Price2)`,
     topic: '7.5 Validation Checks',
     scenario: `Write a program that:
 1. Uses a REPEAT...UNTIL loop to input a password (STRING) until it is at least 8 characters long. Do not output a message asking for the password.
-2. After each rejected password, outputs exactly "Missing" if nothing was entered or "Too Short" if it has fewer than 8 characters. Use LENGTH() to check this.
+2. After each rejected password, outputs exactly "Missing" if nothing was entered (the user just presses Enter) or "Too Short" if it has fewer than 8 characters. Use LENGTH() to check this.
 3. Counts how many passwords were rejected.
 4. Outputs "Accepted" once the password is valid, then the number of rejected passwords on the next line (number only).
 
